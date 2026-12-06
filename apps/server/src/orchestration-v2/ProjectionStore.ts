@@ -570,6 +570,11 @@ export interface ProjectionRecordFilter {
   readonly monitorNotificationsOnly?: boolean;
   /** User messages that are monitor notifications or delegated-completion wakes, through their partial index. */
   readonly delegatedTaskMessagesOnly?: true;
+  /**
+   * User messages the person sent themselves (see `isSpokenStateMessage`), so a recent-message
+   * limit counts only those and agent, notification or scheduled traffic cannot crowd them out.
+   */
+  readonly spokenStateMessagesOnly?: true;
   readonly turnItemRunId?: RunId;
   readonly messageIds?: ReadonlyArray<MessageId>;
   readonly messageRunIds?: ReadonlyArray<RunId>;
@@ -2267,6 +2272,24 @@ const waitsOnUser = (
 export const isUserAuthoredMessage = (
   message: Pick<OrchestrationV2ConversationMessage, "createdBy" | "scheduledTaskId">,
 ): boolean => message.createdBy === "user" && message.scheduledTaskId === undefined;
+
+/**
+ * A message that carries the person's spoken-reply state: user-authored, and not one the server
+ * wrote on their behalf (question answers, runtime-request feedback), which never carries `spoken`.
+ * `SPOKEN_STATE_MESSAGE_CONDITION` is the same test in SQL.
+ */
+export const isSpokenStateMessage = (
+  message: Pick<
+    OrchestrationV2ConversationMessage,
+    "role" | "createdBy" | "creationSource" | "scheduledTaskId"
+  >,
+): boolean =>
+  message.role === "user" && isUserAuthoredMessage(message) && message.creationSource !== "server";
+
+const SPOKEN_STATE_MESSAGE_CONDITION = `role = 'user' AND json_valid(payload_json)
+  AND json_extract(payload_json, '$.createdBy') = 'user'
+  AND json_extract(payload_json, '$.scheduledTaskId') IS NULL
+  AND json_extract(payload_json, '$.creationSource') IS NOT 'server'`;
 
 const linkCardStillAsks = (item: OrchestrationV2TurnItem, movedOnAt: DateTime.Utc | null) =>
   movedOnAt === null || !DateTime.isGreaterThan(movedOnAt, item.startedAt ?? item.updatedAt);
@@ -6032,6 +6055,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                   ${filter?.messageRoles === undefined ? sql`` : sql`AND role IN (SELECT value FROM json_each(${encodeIdList(filter.messageRoles)}))`}
                   ${filter?.monitorNotificationsOnly === true ? sql`AND json_extract(payload_json, '$.notification.source.kind') = 'monitor'` : sql``}
                   ${filter?.delegatedTaskMessagesOnly === true ? sql`AND ${sql.literal(DELEGATED_TASK_MESSAGE_CONDITION)}` : sql``}
+                  ${filter?.spokenStateMessagesOnly === true ? sql`AND ${sql.literal(SPOKEN_STATE_MESSAGE_CONDITION)}` : sql``}
                   ${filter?.messageRunIds === undefined ? sql`` : sql`AND run_id IN (SELECT value FROM json_each(${encodeIdList(filter.messageRunIds)}))`}
                 ${
                   filter?.recentMessageLimit === undefined
