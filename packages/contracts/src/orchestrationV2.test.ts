@@ -17,6 +17,9 @@ import {
 import {
   latestProviderTurnForAttempt,
   repositoryRewindCheckpoint,
+  OrchestrationV2Command,
+  OrchestrationV2ConversationMessage,
+  OrchestrationV2ConversationMessageJson,
   OrchestrationV2ProviderCapabilities,
   OrchestrationV2ProviderThread,
   OrchestrationV2ProviderThreadJson,
@@ -700,5 +703,54 @@ describe("thread stream text-delta contract", () => {
       threadId: ThreadId.make("thread-1"),
       acceptTextDeltas: true,
     });
+  });
+});
+
+describe("spoken flag", () => {
+  const decodeCommand = Schema.decodeUnknownSync(OrchestrationV2Command);
+  const decodeMessage = Schema.decodeUnknownSync(OrchestrationV2ConversationMessage);
+  const decodeMessageJson = Schema.decodeUnknownSync(OrchestrationV2ConversationMessageJson);
+  const dispatch = {
+    type: "message.dispatch",
+    commandId: "command-1",
+    threadId: "thread-1",
+    messageId: "message-1",
+    text: "hello",
+    attachments: [],
+    createdBy: "user",
+    creationSource: "mobile",
+    dispatchMode: { type: "start_immediately" },
+  };
+  const message = {
+    id: "message-1",
+    threadId: "thread-1",
+    runId: null,
+    nodeId: null,
+    role: "user",
+    text: "hello",
+    attachments: [],
+    streaming: false,
+    createdBy: "user",
+    creationSource: "mobile",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  };
+  const messageDomain = {
+    ...message,
+    createdAt: DateTime.makeUnsafe(message.createdAt),
+    updatedAt: DateTime.makeUnsafe(message.updatedAt),
+  };
+
+  it("message.dispatch round-trips spoken", () => {
+    const withFlag = decodeCommand({ ...dispatch, spoken: true });
+    expect("spoken" in withFlag && withFlag.spoken).toBe(true);
+    expect("spoken" in decodeCommand(dispatch)).toBe(false);
+  });
+
+  it("conversation message round-trips spoken", () => {
+    expect(decodeMessage({ ...messageDomain, spoken: true }).spoken).toBe(true);
+    expect("spoken" in decodeMessage(messageDomain)).toBe(false);
+    expect(decodeMessageJson({ ...message, spoken: true }).spoken).toBe(true);
+    expect("spoken" in decodeMessageJson(message)).toBe(false);
   });
 });
