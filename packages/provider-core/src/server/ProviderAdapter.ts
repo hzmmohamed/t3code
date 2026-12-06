@@ -120,6 +120,7 @@ export const ProviderAdapterTurnMessage = Schema.Struct({
   senderThreadId: OrchestrationV2ConversationMessage.fields.senderThreadId,
   /** Pending steers included in this prompt, in delivery order. */
   carriedSteerMessageIds: Schema.optional(Schema.Array(MessageId)),
+  spoken: OrchestrationV2ConversationMessage.fields.spoken,
 });
 export type ProviderAdapterTurnMessage = typeof ProviderAdapterTurnMessage.Type;
 
