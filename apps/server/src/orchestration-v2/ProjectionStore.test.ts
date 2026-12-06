@@ -12,6 +12,7 @@ import {
   ContextHandoffId,
   MessageId,
   type ModelSelection,
+  type OrchestrationV2ConversationMessage,
   type OrchestrationV2TurnItem,
   type OrchestrationV2ThreadHistoryPage,
   type OrchestrationV2ThreadShellSnapshot,
@@ -26,6 +27,7 @@ import {
   RuntimeRequestId,
   RunAttemptId,
   RunId,
+  ScheduledTaskId,
   ThreadId,
   TurnItemId,
   type ThreadPullRequestLink,
@@ -1632,6 +1634,73 @@ it.effect("record reads filter notification sources without dropping matching me
         monitorNotificationsOnly: false,
       })).messages,
       5,
+    );
+  }).pipe(Effect.provide(layerTest)),
+);
+
+it.effect("recent spoken-state reads skip agent, scheduled and server-written user messages", () =>
+  Effect.gen(function* () {
+    const store = yield* ProjectionStore.ProjectionStoreV2;
+    const threadId = yield* addRolledBackRecoveryCandidate("spoken-state-filter");
+    const start = yield* DateTime.now;
+    const put = (
+      id: string,
+      minute: number,
+      fields: Partial<OrchestrationV2ConversationMessage> = {},
+    ) =>
+      store.apply({
+        id: EventId.make(`spoken-state-filter:${id}`),
+        type: "message.updated",
+        threadId,
+        occurredAt: start,
+        payload: {
+          id: MessageId.make(id),
+          threadId,
+          runId: null,
+          nodeId: null,
+          createdBy: "user",
+          creationSource: "web",
+          role: "user",
+          text: id,
+          attachments: [],
+          streaming: false,
+          createdAt: DateTime.add(start, { minutes: minute }),
+          updatedAt: DateTime.add(start, { minutes: minute }),
+          ...fields,
+        },
+      });
+    yield* put("person-earlier", 1);
+    yield* put("person-spoken", 2, { spoken: true });
+    for (let index = 0; index < 25; index += 1) {
+      yield* put(`notification-${index}`, 3 + index, {
+        createdBy: "agent",
+        creationSource: "server",
+        notification: {
+          source: { kind: "monitor" },
+          outcome: "updated",
+          summary: "PR checks changed",
+        },
+      });
+    }
+    yield* put("scheduled", 30, { scheduledTaskId: ScheduledTaskId.make("task:spoken-state") });
+    yield* put("question-answer", 31, { creationSource: "server" });
+    yield* put("assistant", 32, {
+      role: "assistant",
+      createdBy: "agent",
+      creationSource: "server",
+    });
+
+    const { messages } = yield* store.getThreadRecords(threadId, ["messages"], {
+      messageRoles: ["user"],
+      spokenStateMessagesOnly: true,
+      recentMessageLimit: 2,
+    });
+    assert.deepEqual(
+      messages.map((message) => ({ id: message.id, spoken: message.spoken })),
+      [
+        { id: MessageId.make("person-earlier"), spoken: undefined },
+        { id: MessageId.make("person-spoken"), spoken: true },
+      ],
     );
   }).pipe(Effect.provide(layerTest)),
 );

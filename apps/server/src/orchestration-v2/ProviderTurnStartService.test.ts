@@ -35,6 +35,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
+import * as Logger from "effect/Logger";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
@@ -2962,15 +2963,21 @@ describe("spokenReplyContextForProvider", () => {
   const storeWith = (
     messages: ReadonlyArray<OrchestrationV2ThreadProjection["messages"][number]>,
   ) => {
+    // Mirrors the store: the spoken-state filter applies before the recent-message limit.
     const getThreadRecords = vi.fn(
       (
         _threadId: ThreadId,
         _fields: ReadonlyArray<string>,
         filter?: ProjectionStore.ProjectionRecordFilter,
-      ) =>
-        Effect.succeed({
-          messages: messages.slice(-(filter?.recentMessageLimit ?? messages.length)),
-        }),
+      ) => {
+        const matching =
+          filter?.spokenStateMessagesOnly === true
+            ? messages.filter(ProjectionStore.isSpokenStateMessage)
+            : messages;
+        return Effect.succeed({
+          messages: matching.slice(-(filter?.recentMessageLimit ?? matching.length)),
+        });
+      },
     );
     return {
       getThreadRecords,
@@ -2994,7 +3001,8 @@ describe("spokenReplyContextForProvider", () => {
       });
       expect(getThreadRecords).toHaveBeenCalledWith(threadId, ["messages"], {
         messageRoles: ["user"],
-        recentMessageLimit: 20,
+        spokenStateMessagesOnly: true,
+        recentMessageLimit: 2,
       });
     }),
   );
@@ -3048,8 +3056,55 @@ describe("spokenReplyContextForProvider", () => {
     }),
   );
 
+  effectIt.effect("keeps the driving note through a long run of agent notifications", () =>
+    Effect.gen(function* () {
+      const notifications = Array.from({ length: 25 }, (_, index) =>
+        message({
+          at: `2026-12-07T11:${String(index).padStart(2, "0")}:00Z`,
+          createdBy: "agent",
+          creationSource: "server",
+          notification: {
+            source: { kind: "monitor" },
+            outcome: "updated",
+            summary: "PR checks changed",
+          },
+        }),
+      );
+      const { store } = storeWith([
+        message({ at: "2026-12-07T10:00:00Z" }),
+        message({ at: "2026-12-07T10:01:00Z", spoken: true }),
+        ...notifications,
+      ]);
+
+      expect(yield* ProviderTurnStart.spokenReplyContextForProvider(store, threadId)).toEqual({
+        key: SPOKEN_REPLY_CONTEXT_KEY,
+        text: SPOKEN_REPLY_INSTRUCTIONS,
+        updatedAt: "2026-12-07T10:01:00.000Z",
+      });
+    }),
+  );
+
+  effectIt.effect("a server-written answer keeps the driving note", () =>
+    Effect.gen(function* () {
+      const { store } = storeWith([
+        message({ at: "2026-12-07T10:00:00Z", spoken: true }),
+        message({ at: "2026-12-07T10:02:00Z", creationSource: "server" }),
+      ]);
+
+      expect(yield* ProviderTurnStart.spokenReplyContextForProvider(store, threadId)).toEqual({
+        key: SPOKEN_REPLY_CONTEXT_KEY,
+        text: SPOKEN_REPLY_INSTRUCTIONS,
+        updatedAt: "2026-12-07T10:00:00.000Z",
+      });
+    }),
+  );
+
   effectIt.effect("failed message read sends no spoken note", () =>
     Effect.gen(function* () {
+      const warnings: Array<string> = [];
+      const logger = Logger.make(({ logLevel, message }) => {
+        if (logLevel === "Warn") warnings.push(JSON.stringify(message));
+      });
       const store = {
         getThreadRecords: () =>
           Effect.fail(
@@ -3061,8 +3116,13 @@ describe("spokenReplyContextForProvider", () => {
       } as unknown as ProjectionStore.ProjectionStoreV2Shape;
 
       expect(
-        yield* ProviderTurnStart.spokenReplyContextForProvider(store, threadId),
+        yield* ProviderTurnStart.spokenReplyContextForProvider(store, threadId).pipe(
+          Effect.provide(Logger.layer([logger], { mergeWithExisting: false })),
+        ),
       ).toBeUndefined();
+      expect(warnings).toEqual([
+        expect.stringContaining("Failed to read the thread's spoken-reply state."),
+      ]);
     }),
   );
 });

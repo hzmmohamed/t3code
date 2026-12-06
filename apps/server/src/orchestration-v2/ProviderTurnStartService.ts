@@ -244,19 +244,23 @@ function unsettledStoppedProviderTurn(
 }
 
 /**
- * The spoken-reply note for a thread's next provider turn, from its two latest user-authored
- * messages. Runs started by agents or schedules inherit the person's state. A failed read sends no
- * note, like the MCP app notes.
+ * The spoken-reply note for a thread's next provider turn, from the two latest messages the person
+ * sent. Runs started by agents, notifications or schedules inherit the person's state. A failed read
+ * sends no note, like the MCP app notes.
  */
 export const spokenReplyContextForProvider = Effect.fn(
   "ProviderTurnStartService.spokenReplyContextForProvider",
 )(function* (projectionStore: ProjectionStore.ProjectionStoreV2Shape, threadId: ThreadId) {
   return yield* projectionStore
-    .getThreadRecords(threadId, ["messages"], { messageRoles: ["user"], recentMessageLimit: 20 })
+    .getThreadRecords(threadId, ["messages"], {
+      messageRoles: ["user"],
+      spokenStateMessagesOnly: true,
+      recentMessageLimit: 2,
+    })
     .pipe(
       Effect.map(({ messages }) => {
         const [latest, previous] = messages
-          .filter(ProjectionStore.isUserAuthoredMessage)
+          .filter(ProjectionStore.isSpokenStateMessage)
           .toReversed()
           .map((message) => ({
             ...(message.spoken === undefined ? {} : { spoken: message.spoken }),
