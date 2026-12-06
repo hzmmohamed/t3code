@@ -101,6 +101,8 @@ export interface ThreadLaunchInitialMessage {
   readonly messageId?: MessageId;
   readonly scheduledTaskId?: ScheduledTaskId;
   readonly senderThreadId?: ThreadId;
+  /** Sent from a device whose user hears replies via text-to-speech. */
+  readonly spoken?: boolean;
   readonly linkedSender?: OrchestrationV2LinkedSender;
   readonly text: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
@@ -1662,6 +1664,9 @@ const make = Effect.gen(function* () {
               ...(input.initialMessage.linkedSender === undefined
                 ? {}
                 : { linkedSender: input.initialMessage.linkedSender }),
+              ...(input.initialMessage.spoken === undefined
+                ? {}
+                : { spoken: input.initialMessage.spoken }),
               attachments: input.initialMessage.attachments,
               ...(input.initialMessage.context ? { context: input.initialMessage.context } : {}),
               ...(input.initialMessage.outputSchema === undefined

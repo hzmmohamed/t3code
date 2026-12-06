@@ -393,6 +393,28 @@ it.live("an agent's launch never starts work above the modes it asks for", () =>
   }),
 );
 
+it.live("keeps the spoken flag on a launched thread's first message", () =>
+  withGitRepo("launch-spoken-", ({ repo }) => {
+    const fixture = makeLaunchFixture({ workspaceRoot: repo });
+    return Effect.gen(function* () {
+      const launches = yield* ThreadLaunch.ThreadLaunchService;
+      const threads = yield* ThreadManagement.ThreadManagementService;
+      const input = launchInput({
+        command: "command:spoken-launch",
+        thread: "thread:spoken-launch",
+        message: "Read me the plan",
+      });
+      const launched = yield* launches.launch({
+        ...input,
+        initialMessage: { ...input.initialMessage!, spoken: true },
+      });
+      const projection = yield* threads.getThreadProjection(launched.threadId);
+      const message = projection.messages.find((item) => item.text === "Read me the plan");
+      assert.equal(message?.spoken, true);
+    }).pipe(Effect.provide(fixture.layer));
+  }),
+);
+
 it.live("a run asked for a result stores what its agent submits once it fits the schema", () =>
   withGitRepo("launch-output-schema-", ({ repo }) => {
     const fixture = makeLaunchFixture({ workspaceRoot: repo, runSetup: () => Effect.never });
