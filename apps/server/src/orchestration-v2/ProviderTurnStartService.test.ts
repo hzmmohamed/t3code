@@ -1,6 +1,6 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { it as effectIt } from "@effect/vitest";
 import {
   CheckpointScopeId,
@@ -70,6 +70,11 @@ import * as RuntimeRequestService from "./RuntimeRequestService.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as ThreadTitleRegenerationService from "./ThreadTitleRegenerationService.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
+import {
+  SPOKEN_REPLY_CONTEXT_KEY,
+  SPOKEN_REPLY_ENDED_INSTRUCTIONS,
+  SPOKEN_REPLY_INSTRUCTIONS,
+} from "@t3tools/provider-core/server/spokenReplyContext";
 import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
 import * as ProjectionMaintenance from "./ProjectionMaintenance.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
@@ -544,6 +549,7 @@ function makeLocalCommandHarness(input: {
   readonly previousMessages?: ReadonlyArray<string>;
   readonly createdBy?: "agent" | "system";
   readonly scheduledTaskId?: ScheduledTaskId;
+  readonly spoken?: boolean;
   readonly logoutFailure?: string;
   readonly openFailure?: unknown;
   readonly ensureThreadFailure?: unknown;
@@ -645,6 +651,7 @@ function makeLocalCommandHarness(input: {
     createdBy: input.createdBy ?? "user",
     creationSource: input.createdBy === undefined ? "web" : "mcp",
     ...(input.scheduledTaskId === undefined ? {} : { scheduledTaskId: input.scheduledTaskId }),
+    ...(input.spoken === undefined ? {} : { spoken: input.spoken }),
     createdAt: now,
     updatedAt: now,
   };
@@ -2904,3 +2911,158 @@ effectIt.effect.each([
     );
   }),
 );
+
+effectIt.effect("passes the spoken flag and the spoken note to run execution", () =>
+  Effect.gen(function* () {
+    const harness = makeLocalCommandHarness({
+      text: "Where are we?",
+      spoken: true,
+      previousTurn: { runStatus: "completed", turnStatus: "completed" },
+    });
+
+    yield* harness.start;
+
+    expect(harness.startRootRun).toHaveBeenCalledOnce();
+    const runInput = harness.startRootRun.mock.calls[0]![0];
+    expect(runInput.message.spoken).toBe(true);
+    expect(yield* runInput.loadSpokenReplyContext!()).toEqual({
+      key: SPOKEN_REPLY_CONTEXT_KEY,
+      text: SPOKEN_REPLY_INSTRUCTIONS,
+      updatedAt: "2026-09-04T12:00:00.000Z",
+    });
+  }),
+);
+
+describe("spokenReplyContextForProvider", () => {
+  const threadId = ThreadId.make("thread-spoken-reply");
+  let ordinal = 0;
+  const message = (
+    fields: Partial<OrchestrationV2ThreadProjection["messages"][number]> & {
+      readonly at: string;
+    },
+  ): OrchestrationV2ThreadProjection["messages"][number] => {
+    const { at, ...rest } = fields;
+    ordinal += 1;
+    return {
+      id: MessageId.make(`message-spoken-${ordinal}`),
+      threadId,
+      runId: null,
+      nodeId: null,
+      role: "user",
+      text: `message ${ordinal}`,
+      attachments: [],
+      streaming: false,
+      createdBy: "user",
+      creationSource: "web",
+      createdAt: DateTime.makeUnsafe(at),
+      updatedAt: DateTime.makeUnsafe(at),
+      ...rest,
+    } as OrchestrationV2ThreadProjection["messages"][number];
+  };
+  const storeWith = (
+    messages: ReadonlyArray<OrchestrationV2ThreadProjection["messages"][number]>,
+  ) => {
+    const getThreadRecords = vi.fn(
+      (
+        _threadId: ThreadId,
+        _fields: ReadonlyArray<string>,
+        filter?: ProjectionStore.ProjectionRecordFilter,
+      ) =>
+        Effect.succeed({
+          messages: messages.slice(-(filter?.recentMessageLimit ?? messages.length)),
+        }),
+    );
+    return {
+      getThreadRecords,
+      store: { getThreadRecords } as unknown as ProjectionStore.ProjectionStoreV2Shape,
+    };
+  };
+
+  effectIt.effect("adds the spoken note when the latest user message is spoken", () =>
+    Effect.gen(function* () {
+      const { store, getThreadRecords } = storeWith([
+        message({ at: "2026-12-07T10:00:00Z" }),
+        message({ at: "2026-12-07T10:01:00Z", spoken: true }),
+      ]);
+
+      const entry = yield* ProviderTurnStart.spokenReplyContextForProvider(store, threadId);
+
+      expect(entry).toEqual({
+        key: SPOKEN_REPLY_CONTEXT_KEY,
+        text: SPOKEN_REPLY_INSTRUCTIONS,
+        updatedAt: "2026-12-07T10:01:00.000Z",
+      });
+      expect(getThreadRecords).toHaveBeenCalledWith(threadId, ["messages"], {
+        messageRoles: ["user"],
+        recentMessageLimit: 20,
+      });
+    }),
+  );
+
+  effectIt.effect("server-started run inherits the spoken note", () =>
+    Effect.gen(function* () {
+      const { store } = storeWith([
+        message({ at: "2026-12-07T10:00:00Z", spoken: true }),
+        message({
+          at: "2026-12-07T10:02:00Z",
+          createdBy: "agent",
+          creationSource: "mcp",
+          senderThreadId: ThreadId.make("thread-other-agent"),
+        }),
+        message({
+          at: "2026-12-07T10:03:00Z",
+          scheduledTaskId: ScheduledTaskId.make("task-spoken"),
+        }),
+      ]);
+
+      expect(yield* ProviderTurnStart.spokenReplyContextForProvider(store, threadId)).toEqual({
+        key: SPOKEN_REPLY_CONTEXT_KEY,
+        text: SPOKEN_REPLY_INSTRUCTIONS,
+        updatedAt: "2026-12-07T10:00:00.000Z",
+      });
+    }),
+  );
+
+  effectIt.effect("sends the ended note once", () =>
+    Effect.gen(function* () {
+      const spoken = message({ at: "2026-12-07T10:00:00Z", spoken: true });
+      const back = message({ at: "2026-12-07T10:05:00Z" });
+      expect(
+        yield* ProviderTurnStart.spokenReplyContextForProvider(
+          storeWith([spoken, back]).store,
+          threadId,
+        ),
+      ).toEqual({
+        key: SPOKEN_REPLY_CONTEXT_KEY,
+        text: SPOKEN_REPLY_ENDED_INSTRUCTIONS,
+        updatedAt: "2026-12-07T10:05:00.000Z",
+      });
+
+      const again = message({ at: "2026-12-07T10:06:00Z" });
+      expect(
+        yield* ProviderTurnStart.spokenReplyContextForProvider(
+          storeWith([spoken, back, again]).store,
+          threadId,
+        ),
+      ).toBeUndefined();
+    }),
+  );
+
+  effectIt.effect("failed message read sends no spoken note", () =>
+    Effect.gen(function* () {
+      const store = {
+        getThreadRecords: () =>
+          Effect.fail(
+            new ProjectionStore.ProjectionStoreReadError({
+              threadId,
+              cause: "database unavailable",
+            }),
+          ),
+      } as unknown as ProjectionStore.ProjectionStoreV2Shape;
+
+      expect(
+        yield* ProviderTurnStart.spokenReplyContextForProvider(store, threadId),
+      ).toBeUndefined();
+    }),
+  );
+});

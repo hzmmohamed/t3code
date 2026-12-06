@@ -79,6 +79,7 @@ import { isProviderCommand, outputInstructions } from "./runOutput.ts";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProjectionStore from "./ProjectionStore.ts";
+import { spokenReplyContextEntry } from "@t3tools/provider-core/server/spokenReplyContext";
 import { unsentManualContinuationSource } from "@t3tools/shared/orchestrationV2ManualContinuation";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import {
@@ -241,6 +242,35 @@ function unsettledStoppedProviderTurn(
   }
   return undefined;
 }
+
+/**
+ * The spoken-reply note for a thread's next provider turn, from its two latest user-authored
+ * messages. Runs started by agents or schedules inherit the person's state. A failed read sends no
+ * note, like the MCP app notes.
+ */
+export const spokenReplyContextForProvider = Effect.fn(
+  "ProviderTurnStartService.spokenReplyContextForProvider",
+)(function* (projectionStore: ProjectionStore.ProjectionStoreV2Shape, threadId: ThreadId) {
+  return yield* projectionStore
+    .getThreadRecords(threadId, ["messages"], { messageRoles: ["user"], recentMessageLimit: 20 })
+    .pipe(
+      Effect.map(({ messages }) => {
+        const [latest, previous] = messages
+          .filter(ProjectionStore.isUserAuthoredMessage)
+          .toReversed()
+          .map((message) => ({
+            ...(message.spoken === undefined ? {} : { spoken: message.spoken }),
+            createdAt: DateTime.formatIso(message.createdAt),
+          }));
+        return spokenReplyContextEntry(latest, previous);
+      }),
+      Effect.catch((cause) =>
+        Effect.logWarning("Failed to read the thread's spoken-reply state.", { cause }).pipe(
+          Effect.as(undefined),
+        ),
+      ),
+    );
+});
 
 export const isProviderTurnStartError = Schema.is(ProviderTurnStartError);
 const isProviderAdapterProtocolError = Schema.is(ProviderAdapter.ProviderAdapterProtocolError);
@@ -2928,6 +2958,8 @@ export const layer: Layer.Layer<
             }),
           ),
         loadUnsettledWork: runControls.loadUnsettledWork,
+        loadSpokenReplyContext: () =>
+          spokenReplyContextForProvider(projectionStore, projection.thread.id),
         message: {
           messageId: message.id,
           text: userText,
@@ -2940,6 +2972,7 @@ export const layer: Layer.Layer<
           ...(message.senderThreadId === undefined
             ? {}
             : { senderThreadId: message.senderThreadId }),
+          ...(message.spoken === undefined ? {} : { spoken: message.spoken }),
         },
         modelSelection: run.modelSelection,
         runtimePolicy: resolvedRuntimePolicy,

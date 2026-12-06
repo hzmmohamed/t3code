@@ -2023,6 +2023,11 @@ const waitsOnUser = (
     linkCardStillAsks(item, latestCompletedRunRequestedAt)) ||
   (item.type === "secret_request" && item.runId !== null && liveRunIds.has(item.runId));
 
+/** A message the person wrote themselves: not an agent, not a scheduled delivery. */
+export const isUserAuthoredMessage = (
+  message: Pick<OrchestrationV2ConversationMessage, "createdBy" | "scheduledTaskId">,
+): boolean => message.createdBy === "user" && message.scheduledTaskId === undefined;
+
 const linkCardStillAsks = (item: OrchestrationV2TurnItem, movedOnAt: DateTime.Utc | null) =>
   movedOnAt === null || !DateTime.isGreaterThan(movedOnAt, item.startedAt ?? item.updatedAt);
 
@@ -2069,10 +2074,7 @@ export function threadShellFromProjection(
       (left, right) =>
         DateTime.toEpochMillis(right.updatedAt) - DateTime.toEpochMillis(left.updatedAt),
     );
-  const latestUserAuthoredMessageAt =
-    userMessages.find(
-      (message) => message.createdBy === "user" && message.scheduledTaskId === undefined,
-    )?.updatedAt ?? null;
+  const latestUserAuthoredMessageAt = userMessages.find(isUserAuthoredMessage)?.updatedAt ?? null;
   const latestCompletedRunRequestedAt =
     runs
       .filter((run) => run.status === "completed")

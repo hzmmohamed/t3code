@@ -682,6 +682,14 @@ export interface RunExecutionServiceV2StartRootRunInput {
     OrchestrationV2ProviderThread | undefined,
     ProviderAdapter.ProviderAdapterV2Error
   >;
+  /**
+   * The thread's spoken-reply note, read when the turn starts and sent after the MCP app notes.
+   * A failed read yields undefined rather than failing the turn.
+   */
+  readonly loadSpokenReplyContext?: () => Effect.Effect<
+    NonNullable<ProviderAdapter.ProviderAdapterV2TurnInput["appContext"]>[number] | undefined,
+    never
+  >;
   readonly message: ProviderAdapter.ProviderAdapterV2TurnMessage;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
@@ -2293,10 +2301,16 @@ export const layer: Layer.Layer<
           }),
         );
         yield* touchMcpCredential;
-        const appContext = yield* McpAppModelContext.forProvider(
+        const mcpAppContext = yield* McpAppModelContext.forProvider(
           mcpAppModelContext,
           input.run.threadId,
         );
+        const spokenReplyContext =
+          input.loadSpokenReplyContext === undefined
+            ? undefined
+            : yield* input.loadSpokenReplyContext();
+        const appContext =
+          spokenReplyContext === undefined ? mcpAppContext : [...mcpAppContext, spokenReplyContext];
         const turnInput = {
           appThread: input.appThread,
           threadId: input.run.threadId,
