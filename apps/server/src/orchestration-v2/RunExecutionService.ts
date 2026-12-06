@@ -752,6 +752,14 @@ export interface RunExecutionServiceV2StartRootRunInput {
     OrchestrationV2ProviderThread | undefined,
     ProviderAdapter.ProviderAdapterError
   >;
+  /**
+   * The thread's spoken-reply note, read when the turn starts and sent after the MCP app notes.
+   * A failed read yields undefined rather than failing the turn.
+   */
+  readonly loadSpokenReplyContext?: () => Effect.Effect<
+    NonNullable<ProviderAdapter.ProviderAdapterTurnInput["appContext"]>[number] | undefined,
+    never
+  >;
   readonly message: ProviderAdapter.ProviderAdapterTurnMessage;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy;
@@ -2619,10 +2627,18 @@ export const layer: Layer.Layer<
           (providerEventFiber) =>
             Effect.gen(function* () {
               yield* touchMcpCredential;
-              const appContext = yield* McpAppModelContext.forProvider(
+              const mcpAppContext = yield* McpAppModelContext.forProvider(
                 mcpAppModelContext,
                 input.run.threadId,
               );
+              const spokenReplyContext =
+                input.loadSpokenReplyContext === undefined
+                  ? undefined
+                  : yield* input.loadSpokenReplyContext();
+              const appContext =
+                spokenReplyContext === undefined
+                  ? mcpAppContext
+                  : [...mcpAppContext, spokenReplyContext];
               // Ingestion can settle the run during the context read. A failed
               // ownership read fails the start below.
               const shouldStart =
