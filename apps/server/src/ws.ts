@@ -2988,6 +2988,9 @@ export const layerWsRpc = (
                                 ...(input.initialMessage.context === undefined
                                   ? {}
                                   : { context: input.initialMessage.context }),
+                                ...(input.initialMessage.spoken === undefined
+                                  ? {}
+                                  : { spoken: input.initialMessage.spoken }),
                               },
                             }),
                         createdBy: "user",

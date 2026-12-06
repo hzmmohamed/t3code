@@ -4588,6 +4588,8 @@ export const OrchestrationV2ThreadLaunchInput = Schema.Struct({
       text: Schema.String,
       context: Schema.optional(OrchestrationMessageContext),
       attachments: Schema.Array(ChatAttachment),
+      /** Sent from a device whose user hears replies via text-to-speech. */
+      spoken: Schema.optional(Schema.Boolean),
     }),
   ),
 });

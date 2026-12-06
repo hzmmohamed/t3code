@@ -2020,6 +2020,127 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
     }),
   );
 
+  it.effect("spoken survives dispatch, queue promotion and thread launch", () =>
+    Effect.gen(function* () {
+      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const eventSink = yield* EventSink.EventSinkV2;
+      const now = yield* DateTime.now;
+      const projectId = ProjectId.make("runtime-spoken-project");
+      const createThread = (threadId: ThreadId, spokenFirstMessage?: MessageId) =>
+        orchestrator.dispatch({
+          type: "thread.create",
+          createdBy: "user",
+          creationSource: "web",
+          commandId: CommandId.make(`${threadId}:create`),
+          threadId,
+          projectId,
+          title: threadId,
+          modelSelection,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch: null,
+          worktreePath: process.cwd(),
+          ...(spokenFirstMessage === undefined
+            ? {}
+            : {
+                initialMessage: {
+                  messageId: spokenFirstMessage,
+                  text: "Heard first message.",
+                  attachments: [],
+                  spoken: true,
+                },
+              }),
+        });
+      const readMessage = (threadId: ThreadId, messageId: MessageId) =>
+        orchestrator
+          .getThreadProjection(threadId)
+          .pipe(Effect.map(({ messages }) => messages.find((message) => message.id === messageId)));
+
+      // (a) A started message keeps the flag.
+      const threadId = ThreadId.make("runtime-spoken-dispatch");
+      yield* createThread(threadId);
+      const firstMessageId = MessageId.make(`${threadId}:first`);
+      yield* orchestrator.dispatch({
+        type: "message.dispatch",
+        createdBy: "user",
+        creationSource: "mobile",
+        commandId: CommandId.make(`${threadId}:first`),
+        threadId,
+        messageId: firstMessageId,
+        text: "Start work.",
+        attachments: [],
+        spoken: true,
+        dispatchMode: { type: "start_immediately" },
+      });
+      assert.equal((yield* readMessage(threadId, firstMessageId))?.spoken, true);
+
+      // (b) A message queued behind an active run keeps it once promoted.
+      const run = (yield* orchestrator.getThreadProjection(threadId)).runs[0]!;
+      yield* eventSink.write({
+        commandId: CommandId.make(`${threadId}:running`),
+        events: [
+          {
+            id: EventId.make(`${threadId}:running-event`),
+            type: "run.updated",
+            threadId,
+            runId: run.id,
+            occurredAt: now,
+            payload: { ...run, status: "running", startedAt: now },
+          },
+        ],
+      });
+      const queuedMessageId = MessageId.make(`${threadId}:queued`);
+      yield* orchestrator.dispatch({
+        type: "message.dispatch",
+        createdBy: "user",
+        creationSource: "mobile",
+        commandId: CommandId.make(`${threadId}:queue`),
+        threadId,
+        messageId: queuedMessageId,
+        text: "Run this after the current turn.",
+        attachments: [],
+        spoken: true,
+        dispatchMode: { type: "queue_after_active" },
+      });
+      const queuedRun = (yield* orchestrator.getThreadProjection(threadId)).runs.find(
+        (candidate) => candidate.userMessageId === queuedMessageId,
+      );
+      assert.equal(queuedRun?.status, "queued");
+      const queuedRunStarted = yield* orchestrator.streamDomainEvents.pipe(
+        Stream.filter(
+          (event) =>
+            event.type === "run.updated" &&
+            event.payload.id === queuedRun?.id &&
+            event.payload.status !== "queued",
+        ),
+        Stream.take(1),
+        Stream.runDrain,
+        Effect.forkScoped,
+      );
+      yield* eventSink.write({
+        commandId: CommandId.make(`${threadId}:completed`),
+        events: [
+          {
+            id: EventId.make(`${threadId}:completed-event`),
+            type: "run.updated",
+            threadId,
+            runId: run.id,
+            occurredAt: now,
+            payload: { ...run, status: "completed", startedAt: now, completedAt: now },
+          },
+        ],
+      });
+      yield* Fiber.join(queuedRunStarted);
+      assert.equal((yield* readMessage(threadId, queuedMessageId))?.spoken, true);
+
+      // (c) A new thread's first message keeps it.
+      const launchedThreadId = ThreadId.make("runtime-spoken-launch");
+      const launchedMessageId = MessageId.make(`${launchedThreadId}:first`);
+      yield* createThread(launchedThreadId, launchedMessageId);
+      assert.equal((yield* readMessage(launchedThreadId, launchedMessageId))?.spoken, true);
+    }),
+  );
+
   it.effect("starts a queued run once its predecessor's checkpoint capture gives up", () =>
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
