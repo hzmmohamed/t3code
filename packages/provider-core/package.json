@@ -155,6 +155,10 @@
       "types": "./src/server/snapshotSettings.ts",
       "import": "./src/server/snapshotSettings.ts"
     },
+    "./server/spokenReplyContext": {
+      "types": "./src/server/spokenReplyContext.ts",
+      "import": "./src/server/spokenReplyContext.ts"
+    },
     "./server/subagentProjection": {
       "types": "./src/server/subagentProjection.ts",
       "import": "./src/server/subagentProjection.ts"
