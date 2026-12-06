@@ -216,6 +216,8 @@ export interface StartThreadTurnInput extends ThreadCommandInput {
     readonly attachments: ReadonlyArray<ChatAttachment | UploadChatAttachment>;
     readonly context?: import("@t3tools/contracts").OrchestrationMessageContext;
     readonly idleCompaction?: import("@t3tools/contracts").OrchestrationV2IdleCompaction;
+    /** True when the message was dictated while Driving mode was on. */
+    readonly spoken?: boolean;
   };
   readonly modelSelection?: ModelSelection;
   readonly titleSeed?: string;
@@ -906,6 +908,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         messageId: input.message.messageId,
         text: input.message.text,
         ...(context ? { context } : {}),
+        ...(input.message.spoken === true ? { spoken: true } : {}),
         attachments,
       },
     });
@@ -935,6 +938,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         ...(input.message.idleCompaction === undefined
           ? {}
           : { idleCompaction: input.message.idleCompaction }),
+        ...(input.message.spoken === true ? { spoken: true } : {}),
         attachments,
         ...(input.titleSeed === undefined ? {} : { titleSeed: input.titleSeed }),
         ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
@@ -966,6 +970,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       ...(input.message.idleCompaction === undefined
         ? {}
         : { idleCompaction: input.message.idleCompaction }),
+      ...(input.message.spoken === true ? { spoken: true } : {}),
       attachments,
       ...(input.titleSeed === undefined ? {} : { titleSeed: input.titleSeed }),
       ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),

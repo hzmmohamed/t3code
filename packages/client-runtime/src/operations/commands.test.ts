@@ -337,6 +337,59 @@ describe("V2 environment commands", () => {
     }).pipe(Effect.provide(layerTestRandom)),
   );
 
+  it.effect("passes spoken to dispatch and new-thread launch", () =>
+    Effect.gen(function* () {
+      const commands: OrchestrationV2Command[] = [];
+      const launches: OrchestrationV2ThreadLaunchInput[] = [];
+      const supervisor = yield* makeSupervisor({ commands, projects: [], launches });
+      const send = (id: string, spoken: boolean, newThread: boolean, dispatchMode?: "start") =>
+        startThreadTurn({
+          commandId: CommandId.make(id),
+          threadId: v2ThreadId,
+          message: {
+            messageId: MessageId.make(id),
+            role: "user",
+            text: "hi",
+            attachments: [],
+            spoken,
+          },
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          ...(dispatchMode ? { dispatchMode } : {}),
+          ...(newThread
+            ? {
+                bootstrap: {
+                  createThread: {
+                    projectId: ProjectId.make("project-1"),
+                    title: "Thread",
+                    modelSelection: v2Projection.thread.modelSelection,
+                    runtimeMode: "full-access" as const,
+                    interactionMode: "default" as const,
+                    branch: null,
+                    worktreePath: null,
+                    createdAt: "2026-06-20T00:00:00.000Z",
+                  },
+                },
+              }
+            : {}),
+        }).pipe(Effect.provideService(EnvironmentSupervisor.EnvironmentSupervisor, supervisor));
+
+      yield* send("spoken-auto", true, false);
+      expect(commands.at(-1)).toMatchObject({ type: "message.dispatch", spoken: true });
+      yield* send("spoken-start", true, false, "start");
+      expect(commands.at(-1)).toMatchObject({ type: "message.dispatch", spoken: true });
+      yield* send("plain-auto", false, false);
+      expect(commands.at(-1)).not.toHaveProperty("spoken");
+      yield* send("plain-start", false, false, "start");
+      expect(commands.at(-1)).not.toHaveProperty("spoken");
+
+      yield* send("spoken-new", true, true);
+      expect(launches.at(-1)?.initialMessage?.spoken).toBe(true);
+      yield* send("plain-new", false, true);
+      expect(launches.at(-1)?.initialMessage).not.toHaveProperty("spoken");
+    }).pipe(Effect.provide(layerTestRandom)),
+  );
+
   it.effect(
     "sends fallback text only on empty manual continuations for servers without native resume",
     () =>
