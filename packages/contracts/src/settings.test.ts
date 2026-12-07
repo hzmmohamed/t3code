@@ -9,6 +9,7 @@ import {
   ProviderInstanceId,
 } from "./providerInstance.ts";
 import {
+  ClientSettingsPatch,
   ClientSettingsSchema,
   ClaudeSettings,
   DEFAULT_SERVER_SETTINGS,
@@ -22,6 +23,7 @@ import {
 } from "./settings.ts";
 
 const decodeClientSettings = Schema.decodeUnknownSync(ClientSettingsSchema);
+const decodeClientSettingsPatch = Schema.decodeSync(ClientSettingsPatch);
 const encodeClientSettings = Schema.encodeSync(ClientSettingsSchema);
 const decodeServerSettings = Schema.decodeUnknownSync(ServerSettings);
 const encodeProviderInstanceEnvironment = Schema.encodeSync(ProviderInstanceEnvironment);
@@ -341,3 +343,15 @@ it.each(["chatgpt", "openai"])(
     expect(settings.speechCorrectionWord).toBe("correct");
   },
 );
+
+describe("drivingMode client setting", () => {
+  it("defaults to off", () => {
+    expect(decodeClientSettings({}).drivingMode).toBe(false);
+  });
+
+  it("accepts a patch that turns it on", () => {
+    expect(decodeClientSettingsPatch({ drivingMode: true })).toEqual({
+      drivingMode: true,
+    });
+  });
+});

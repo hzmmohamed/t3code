@@ -1,3 +1,4 @@
+import { spokenMessageFlag } from "./spokenMessageFlag";
 import { msg, plural, part } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
@@ -180,6 +181,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                     messageId: newMessageId(),
                     role: "user",
                     attachments,
+                    ...spokenMessageFlag(),
                     ...withMessageContext({
                       text: target.text,
                       context,

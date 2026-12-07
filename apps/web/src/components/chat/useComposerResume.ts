@@ -1,3 +1,4 @@
+import { spokenMessageFlag } from "./spokenMessageFlag";
 import { msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
@@ -135,6 +136,7 @@ export function useComposerResume(input: ComposerResumeInput) {
             role: "user",
             text: "",
             attachments: [],
+            ...spokenMessageFlag(),
           },
           runtimeMode,
           interactionMode: DEFAULT_INTERACTION_MODE,

@@ -1,3 +1,4 @@
+import { spokenMessageFlag } from "./spokenMessageFlag";
 import { msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
@@ -143,7 +144,7 @@ export function useSideChat(input: {
         environmentId: threadRef.environmentId,
         input: {
           threadId: targetThreadId,
-          message: { messageId: newMessageId(), role: "user", ...content },
+          message: { messageId: newMessageId(), role: "user", ...content, ...spokenMessageFlag() },
           ...(modelSelection === undefined ? {} : { modelSelection }),
           titleSeed,
           runtimeMode,
