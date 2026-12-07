@@ -1010,6 +1010,8 @@ export function createThreadOutboxDelivery(): {
             text: "/compact",
             attachments: [],
             idleCompaction: "onReturn",
+            // An unspoken turn between spoken ones would tell the agent the user is back.
+            ...(queuedMessage.spoken ? { spoken: true } : {}),
           },
           modelSelection: sendSettings.modelSelection,
           runtimeMode: sendSettings.runtimeMode,
@@ -1051,6 +1053,7 @@ export function createThreadOutboxDelivery(): {
             ),
           ),
           attachments: prepared.attachments,
+          ...(queuedMessage.spoken ? { spoken: true } : {}),
         },
         modelSelection: sendSettings.modelSelection,
         titleSeed: deriveThreadTitleSeed(
@@ -1245,6 +1248,7 @@ export function createThreadOutboxDelivery(): {
             ),
           ),
           uploadedAttachments: prepared.attachments,
+          ...(queuedMessage.spoken ? { spoken: true } : {}),
           modelSelection: sendSettings.modelSelection,
           runtimeMode: sendSettings.runtimeMode,
           interactionMode: sendSettings.interactionMode,

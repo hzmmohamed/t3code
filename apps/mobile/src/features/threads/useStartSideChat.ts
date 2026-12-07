@@ -43,7 +43,7 @@ const unconfirmedForks = makeUnconfirmedSideChatForks(() => ({
 
 export type SideChatMessage = Pick<
   StartThreadTurnInput["message"],
-  "text" | "attachments" | "context"
+  "text" | "attachments" | "context" | "spoken"
 > & { readonly titleSeed: string };
 
 /**

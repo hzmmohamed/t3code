@@ -33,6 +33,7 @@ import {
   useWorkspacePaneState,
 } from "../layout/AdaptiveWorkspaceLayout";
 import type { ThreadInspectorMode } from "./thread-inspector-navigation";
+import { useDrivingMode } from "../read-aloud/useDrivingMode";
 import { useWorkspaceBackNavigation } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import {
   threadTerminalMenu,
@@ -126,6 +127,7 @@ export function ThreadHeader(props: {
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
+  const driving = useDrivingMode();
   const actions: AppBarAction[] = [];
   if (props.hasThreadCwd) {
     actions.push({
@@ -157,6 +159,16 @@ export function ThreadHeader(props: {
       },
     });
   }
+  actions.push({
+    accessibilityLabel: gt`Driving mode`,
+    icon: "car",
+    selected: driving.drivingMode,
+    // Same rule as the setting: it needs a speech provider to turn on, never to turn off.
+    disabled: driving.disabled,
+    overflowOnly: true,
+    separateBackground: false,
+    onPress: () => driving.setDrivingMode(!driving.drivingMode),
+  });
   const threadMenu =
     gitMenu && props.activityMenu
       ? { ...gitMenu, items: [...props.activityMenu.items, ...gitMenu.items] }

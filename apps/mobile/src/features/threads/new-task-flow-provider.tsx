@@ -123,6 +123,7 @@ import {
   type WorktreeRepositorySelection,
 } from "@t3tools/client-runtime/state/thread-repositories";
 import { useConnectionsReady, useWorkspaceEnvironments } from "../../state/workspace";
+import { spokenMessageFlag } from "../read-aloud/useDrivingMode";
 
 type WorkspaceMode = "local" | "worktree";
 
@@ -873,6 +874,7 @@ export function NewTaskFlowProvider(
         managedPolicy,
       ),
       interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
+      ...spokenMessageFlag(),
       creation: {
         projectId: selectedProject.id,
         projectTitle: selectedProject.title,

@@ -43,12 +43,14 @@ import { CatalogPicker } from "./CatalogPicker";
 import { runSpeech } from "../voice-input/voiceDestination";
 import { readAloudController } from "../read-aloud/playback";
 import { useReadAloudSettings } from "../read-aloud/useReadAloudSettings";
+import { useDrivingMode } from "../read-aloud/useDrivingMode";
 
 export function ReadAloudSection() {
   const gt = useGT();
   const speedFormat = new Intl.NumberFormat(useFormattingLocale());
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const settings = useReadAloudSettings();
+  const driving = useDrivingMode();
   const prepared = Option.getOrNull(usePreparedConnection(settings.environmentId));
   const canManage = useEnvironmentScope(settings.environmentId, AuthSettingsWriteScope);
   const { environments } = useEnvironments();
@@ -333,6 +335,17 @@ export function ReadAloudSection() {
             />
           </>
         )}
+        <ListToggleRow
+          label={gt`Driving mode`}
+          description={
+            settings.provider === "off"
+              ? gt`Choose a speech provider above to use driving mode.`
+              : gt`Tell agents you're listening, so replies come back short and speakable.`
+          }
+          value={driving.drivingMode}
+          disabled={driving.disabled}
+          onValueChange={driving.setDrivingMode}
+        />
       </ListSection>
       {install && prepared && selectedModel && (
         <ListSection

@@ -31,6 +31,8 @@ export interface ProjectThreadStartTurnSpec {
   readonly titleText?: string;
   readonly context?: OrchestrationMessageContext;
   readonly uploadedAttachments: ReadonlyArray<UploadedMobileAttachment | ChatAttachment>;
+  /** Sent while Driving mode was on. */
+  readonly spoken?: boolean;
   readonly modelSelection: ModelSelection;
   readonly runtimeMode: RuntimeMode;
   readonly interactionMode: ProviderInteractionMode;
@@ -61,6 +63,7 @@ export function buildProjectThreadStartTurnInput(
       text: spec.text,
       ...(spec.context ? { context: spec.context } : {}),
       attachments: spec.uploadedAttachments,
+      ...(spec.spoken ? { spoken: true } : {}),
     },
     modelSelection: spec.modelSelection,
     titleSeed: title,

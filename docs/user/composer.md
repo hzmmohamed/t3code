@@ -126,6 +126,11 @@ and brings you back to the word being read after you scroll away. Click or tap a
 reply to continue reading from it. You can also select text in a reply and choose **Read from
 here**.
 
+Turn on **Driving mode** in **Settings → Voice → Read aloud** (or from a thread's header) when
+you're listening rather than reading. Messages you send while it's on tell the agent to reply
+briefly and without tables or code. Turning it off tells the agent once that you're back at a
+screen.
+
 System voices run on your device. Grok TTS, OpenRouter, and ElevenLabs send the reply text
 through your selected environment and use API billing. They share the API keys saved for dictation. Choose a model and
 voice, then use the preview to try it. For OpenRouter, you can choose **Sign in with OpenRouter**
