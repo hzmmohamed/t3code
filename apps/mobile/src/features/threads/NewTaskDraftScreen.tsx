@@ -104,6 +104,7 @@ import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSym
 import { ConnectionStatusDot } from "../connection/ConnectionStatusDot";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { mobilePreferencesAtom } from "../../state/preferences";
+import { spokenMessageFlag } from "../read-aloud/useDrivingMode";
 
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 
@@ -706,7 +707,10 @@ export function NewTaskDraftScreen(props: {
     }
     // Persist locally before clearing or leaving the draft; server setup runs on the thread.
     flow.setSubmitting(true);
-    const queued = await settlePromise(() => enqueueThreadOutboxMessage(message));
+    // Driving mode is captured here, at the tap; the outbox keeps it until delivery.
+    const queued = await settlePromise(() =>
+      enqueueThreadOutboxMessage({ ...message, ...spokenMessageFlag() }),
+    );
     flow.setSubmitting(false);
     if (AsyncResult.isFailure(queued)) {
       const error = squashAtomCommandFailure(queued);
