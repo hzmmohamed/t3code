@@ -69,6 +69,7 @@ import type {
 } from "@t3tools/contracts";
 import {
   IDLE_COMPACTION_TEXT,
+  isCompactionCommandMessage,
   idleCompactionOf,
   isProviderNativeSubagentThread,
   isQueuedProviderThreadPlaceholder,
@@ -2274,22 +2275,33 @@ const isUserAuthoredMessage = (
 ): boolean => message.createdBy === "user" && message.scheduledTaskId === undefined;
 
 /**
- * A message that carries the person's spoken-reply state: user-authored, and not one the server
- * wrote on their behalf (question answers, runtime-request feedback), which never carries `spoken`.
+ * A message that carries the person's spoken-reply state: user-authored, not server-written on their
+ * behalf (it never carries `spoken`), and not a `/compact`, whose turn drops the per-turn context.
  * `SPOKEN_STATE_MESSAGE_CONDITION` is the same test in SQL.
  */
 export const isSpokenStateMessage = (
   message: Pick<
     OrchestrationV2ConversationMessage,
-    "role" | "createdBy" | "creationSource" | "scheduledTaskId"
+    "role" | "createdBy" | "creationSource" | "scheduledTaskId" | "text" | "attachments"
   >,
 ): boolean =>
-  message.role === "user" && isUserAuthoredMessage(message) && message.creationSource !== "server";
+  message.role === "user" &&
+  isUserAuthoredMessage(message) &&
+  message.creationSource !== "server" &&
+  !isCompactionCommandMessage(message);
 
+// Mirrors isCompactionCommandMessage, including JavaScript trim whitespace.
 const SPOKEN_STATE_MESSAGE_CONDITION = `role = 'user' AND json_valid(payload_json)
   AND json_extract(payload_json, '$.createdBy') = 'user'
   AND json_extract(payload_json, '$.scheduledTaskId') IS NULL
-  AND json_extract(payload_json, '$.creationSource') IS NOT 'server'`;
+  AND json_extract(payload_json, '$.creationSource') IS NOT 'server'
+  AND NOT (
+    lower(trim(json_extract(payload_json, '$.text'),
+      char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195,
+        8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)
+    )) IS '${IDLE_COMPACTION_TEXT}'
+    AND coalesce(json_array_length(payload_json, '$.attachments'), 0) = 0
+  )`;
 
 const linkCardStillAsks = (item: OrchestrationV2TurnItem, movedOnAt: DateTime.Utc | null) =>
   movedOnAt === null || !DateTime.isGreaterThan(movedOnAt, item.startedAt ?? item.updatedAt);
