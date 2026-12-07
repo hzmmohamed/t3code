@@ -1,4 +1,3 @@
-import { spokenMessageFlag } from "./spokenMessageFlag";
 import { useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
@@ -30,6 +29,7 @@ import { readThreadShell, waitForThreadShell } from "../../state/entities";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
+import { spokenMessageFlag } from "./spokenMessageFlag";
 
 const unconfirmedForks = makeUnconfirmedSideChatForks(() => window.sessionStorage);
 

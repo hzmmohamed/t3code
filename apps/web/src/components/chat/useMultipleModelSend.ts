@@ -1,4 +1,3 @@
-import { spokenMessageFlag } from "./spokenMessageFlag";
 import { useMessages, msg, plural, part } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
@@ -46,6 +45,7 @@ import {
   startFanoutThread,
 } from "./chatViewSend";
 import type { useLocalDispatchState } from "./useLocalDispatchState";
+import { spokenMessageFlag } from "./spokenMessageFlag";
 
 interface MultipleModelSendInput {
   readonly environmentId: EnvironmentId;

@@ -1,4 +1,3 @@
-import { spokenMessageFlag } from "./spokenMessageFlag";
 import { useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
@@ -24,6 +23,7 @@ import type { makeThreadErrorSetter } from "../ChatView.logic";
 import { draftSendState } from "./chatViewSend";
 import type { useTimelineFollow } from "./useTimelineFollow";
 import type { useUsageLimitsPanel } from "./useUsageLimitsPanel";
+import { spokenMessageFlag } from "./spokenMessageFlag";
 
 interface ComposerResumeInput {
   readonly environmentId: EnvironmentId;
