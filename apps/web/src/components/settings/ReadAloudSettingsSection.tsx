@@ -998,7 +998,7 @@ export function ReadAloudSettingsSection() {
             <Switch
               aria-label={gt`Driving mode`}
               checked={drivingMode}
-              disabled={settings.provider === "off"}
+              disabled={settings.provider === "off" && !drivingMode}
               onCheckedChange={(checked) => void updateClientSettings({ drivingMode: checked })}
             />
           }
