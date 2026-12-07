@@ -1705,6 +1705,64 @@ it.effect("recent spoken-state reads skip agent, scheduled and server-written us
   }).pipe(Effect.provide(layerTest)),
 );
 
+it.effect("recent spoken-state reads skip compaction commands", () =>
+  Effect.gen(function* () {
+    const store = yield* ProjectionStore.ProjectionStoreV2;
+    const threadId = yield* addRolledBackRecoveryCandidate("spoken-state-compaction");
+    const start = yield* DateTime.now;
+    const put = (
+      id: string,
+      minute: number,
+      fields: Partial<OrchestrationV2ConversationMessage> = {},
+    ) =>
+      store.apply({
+        id: EventId.make(`spoken-state-compaction:${id}`),
+        type: "message.updated",
+        threadId,
+        occurredAt: start,
+        payload: {
+          id: MessageId.make(id),
+          threadId,
+          runId: null,
+          nodeId: null,
+          createdBy: "user",
+          creationSource: "web",
+          role: "user",
+          text: id,
+          attachments: [],
+          streaming: false,
+          createdAt: DateTime.add(start, { minutes: minute }),
+          updatedAt: DateTime.add(start, { minutes: minute }),
+          ...fields,
+        },
+      });
+    const read = () =>
+      store
+        .getThreadRecords(threadId, ["messages"], {
+          messageRoles: ["user"],
+          spokenStateMessagesOnly: true,
+          recentMessageLimit: 2,
+        })
+        .pipe(Effect.map(({ messages }) => messages.map((message) => message.id)));
+
+    yield* put("person-earlier", 1);
+    yield* put("person-spoken", 2, { spoken: true });
+    yield* put("compact-on-return", 3, { text: "\u00a0/Compact\n", idleCompaction: "onReturn" });
+    assert.deepEqual(yield* read(), [
+      MessageId.make("person-earlier"),
+      MessageId.make("person-spoken"),
+    ]);
+
+    // A typed /compact is skipped too, so the unflagged message after the spoken one counts.
+    yield* put("person-back", 4);
+    yield* put("compact-typed", 5, { text: "/compact" });
+    assert.deepEqual(yield* read(), [
+      MessageId.make("person-spoken"),
+      MessageId.make("person-back"),
+    ]);
+  }).pipe(Effect.provide(layerTest)),
+);
+
 it.effect("reads a delegated child's recent, unfinished and task runs without its history", () =>
   Effect.gen(function* () {
     const store = yield* ProjectionStore.ProjectionStoreV2;

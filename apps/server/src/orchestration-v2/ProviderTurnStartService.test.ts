@@ -3099,6 +3099,40 @@ describe("spokenReplyContextForProvider", () => {
     }),
   );
 
+  effectIt.effect(
+    "a /compact between spoken and unflagged messages still sends the ended note",
+    () =>
+      Effect.gen(function* () {
+        const { store } = storeWith([
+          message({ at: "2026-12-07T10:00:00Z", spoken: true }),
+          message({ at: "2026-12-07T10:04:00Z", text: " /Compact ", idleCompaction: "onReturn" }),
+          message({ at: "2026-12-07T10:05:00Z" }),
+        ]);
+
+        expect(yield* ProviderTurnStart.spokenReplyContextForProvider(store, threadId)).toEqual({
+          key: SPOKEN_REPLY_CONTEXT_KEY,
+          text: SPOKEN_REPLY_ENDED_INSTRUCTIONS,
+          updatedAt: "2026-12-07T10:05:00.000Z",
+        });
+      }),
+  );
+
+  effectIt.effect("a /compact after a spoken message keeps the driving note", () =>
+    Effect.gen(function* () {
+      const { store } = storeWith([
+        message({ at: "2026-12-07T10:00:00Z" }),
+        message({ at: "2026-12-07T10:01:00Z", spoken: true }),
+        message({ at: "2026-12-07T10:04:00Z", text: "/compact" }),
+      ]);
+
+      expect(yield* ProviderTurnStart.spokenReplyContextForProvider(store, threadId)).toEqual({
+        key: SPOKEN_REPLY_CONTEXT_KEY,
+        text: SPOKEN_REPLY_INSTRUCTIONS,
+        updatedAt: "2026-12-07T10:01:00.000Z",
+      });
+    }),
+  );
+
   effectIt.effect("failed message read sends no spoken note", () =>
     Effect.gen(function* () {
       const warnings: Array<string> = [];
