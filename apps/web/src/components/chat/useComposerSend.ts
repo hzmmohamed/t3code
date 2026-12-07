@@ -1516,6 +1516,8 @@ export function useComposerSend(input: ComposerSendInput) {
       );
     }
 
+    // Read at the tap, so a /compact sent first carries the same flag as the message.
+    const spokenFlag = spokenMessageFlag();
     const turnAttachmentsPromise = prepareTurnAttachments({
       environmentId,
       attachments: composerAttachmentsSnapshot,
@@ -1651,6 +1653,7 @@ export function useComposerSend(input: ComposerSendInput) {
             text: "/compact",
             attachments: [],
             idleCompaction: "onReturn",
+            ...spokenFlag,
           },
           modelSelection: ctxSelectedModelSelection,
           runtimeMode,
@@ -1728,7 +1731,7 @@ export function useComposerSend(input: ComposerSendInput) {
             messageId: messageIdForSend,
             role: "user",
             attachments: turnAttachmentsResult.value,
-            ...spokenMessageFlag(),
+            ...spokenFlag,
             ...withMessageContext({
               text: outgoingMessageText,
               context: buildOutgoingMessageContext(

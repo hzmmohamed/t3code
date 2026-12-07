@@ -1045,6 +1045,7 @@ export function useThreadComposerState(input: {
       modelSelection,
       runtimeMode: thread.runtimeMode,
       interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
+      ...spokenMessageFlag(),
       createdAt: metadata.createdAt,
     });
     return messageId;

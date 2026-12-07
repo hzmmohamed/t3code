@@ -1,5 +1,6 @@
 import {
   AuthOrchestrationOperateScope,
+  DEFAULT_READ_ALOUD_SETTINGS,
   DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   MessageId,
@@ -265,6 +266,7 @@ import {
 } from "./question-attachments";
 import { appendComposerDraftText, composerDraftsAtom } from "./use-composer-drafts";
 import { makeThreadRequestsResolvedAnnouncer } from "@t3tools/client-runtime/state/thread-requests";
+import { mobilePreferencesAtom } from "./preferences";
 
 const NO_SIDE_CHATS = { startSideChat: async () => false };
 
@@ -597,6 +599,26 @@ describe("mobile task permissions", () => {
     );
     expect(state.clearDraft).not.toHaveBeenCalled();
     expect(state.draft.text).toBe("Keep my draft");
+  });
+
+  it("marks a command sent in driving mode as spoken", async () => {
+    state.grantedEnvironments.add("secondary");
+    appAtomRegistry.set(
+      mobilePreferencesAtom,
+      AsyncResult.success({
+        drivingMode: true,
+        readAloud: { ...DEFAULT_READ_ALOUD_SETTINGS, provider: "system" },
+      }),
+    );
+    try {
+      const composer = useThreadComposerState(NO_SIDE_CHATS);
+      expect(await composer.onSendCommand("/goal resume")).toBe("message");
+      expect(state.enqueue).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ text: "/goal resume", spoken: true }),
+      );
+    } finally {
+      appAtomRegistry.set(mobilePreferencesAtom, AsyncResult.success({}));
+    }
   });
 
   it("rechecks the operate grant before queueing a command", async () => {

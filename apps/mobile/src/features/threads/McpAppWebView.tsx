@@ -46,6 +46,7 @@ import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
 import { enqueueThreadOutboxMessage } from "../../state/thread-outbox";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { spokenMessageFlag } from "../read-aloud/useDrivingMode";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { mcpAppRelayDocument } from "./mcpAppRelayDocument";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
@@ -404,6 +405,7 @@ export function ThreadMcpApp(props: {
           text,
           attachments: [],
           dispatchMode: "queue",
+          ...spokenMessageFlag(),
           createdAt: new Date().toISOString(),
         });
       },
