@@ -559,8 +559,12 @@ describe("mobile task permissions", () => {
 
   it("marks a command sent in driving mode as spoken", async () => {
     state.grantedEnvironments.add("secondary");
+    // The test mocks the preferences atom with a writable one.
+    const preferences = mobilePreferencesAtom as unknown as Atom.Writable<
+      AsyncResult.AsyncResult<unknown>
+    >;
     appAtomRegistry.set(
-      mobilePreferencesAtom,
+      preferences,
       AsyncResult.success({
         drivingMode: true,
         readAloud: { ...DEFAULT_READ_ALOUD_SETTINGS, provider: "system" },
@@ -573,7 +577,7 @@ describe("mobile task permissions", () => {
         expect.objectContaining({ text: "/goal resume", spoken: true }),
       );
     } finally {
-      appAtomRegistry.set(mobilePreferencesAtom, AsyncResult.success({}));
+      appAtomRegistry.set(preferences, AsyncResult.success({}));
     }
   });
 
