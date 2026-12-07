@@ -577,3 +577,63 @@ describe("queued delivery timing", () => {
     expect(remaining()).toEqual([]);
   });
 });
+
+describe("spoken flag captured at enqueue", () => {
+  // Delivery never reads Driving mode: the flag queued with the message is what goes out, so a
+  // message sent while driving stays spoken after the setting is turned off.
+  it("delivers spoken captured at enqueue to an existing thread", async () => {
+    setOperateGrant("secondary", true);
+    await state.manager.enqueue(message({ spoken: true }));
+    await runDrain();
+    expect(state.start).toHaveBeenCalledOnce();
+    expect(state.start.mock.calls[0]?.[0].input.message.spoken).toBe(true);
+    expect(remaining()).toEqual([]);
+  });
+
+  it("delivers spoken captured at enqueue with a new project thread", async () => {
+    setOperateGrant("secondary", true);
+    await state.manager.enqueue(
+      message({
+        threadId: ThreadId.make("new-spoken-thread"),
+        spoken: true,
+        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        creation: {
+          projectId: ProjectId.make("project"),
+          projectCwd: "/repo",
+          workspaceMode: "local",
+          branch: null,
+          worktreePath: null,
+        },
+      }),
+    );
+    await runDrain();
+    expect(state.start).toHaveBeenCalledOnce();
+    const input = state.start.mock.calls[0]?.[0].input;
+    expect(input.bootstrap.createThread).toBeDefined();
+    expect(input.message.spoken).toBe(true);
+    expect(remaining()).toEqual([]);
+  });
+
+  it("sends no spoken flag for a message queued without one, nor on its /compact", async () => {
+    setOperateGrant("secondary", true);
+    await state.manager.enqueue(message({ compactBeforeSend: true, dispatchMode: "queue" }));
+    await runDrain();
+    const inputs = state.start.mock.calls.map(([call]) => call.input);
+    expect(inputs).toHaveLength(2);
+    for (const input of inputs) expect(input.message).not.toHaveProperty("spoken");
+  });
+
+  // An unspoken /compact between spoken messages would tell the agent the user is back, then
+  // driving again, so it carries the message's flag.
+  it("marks the /compact it sends first as spoken with a spoken message", async () => {
+    setOperateGrant("secondary", true);
+    await state.manager.enqueue(
+      message({ spoken: true, compactBeforeSend: true, dispatchMode: "queue" }),
+    );
+    await runDrain();
+    const [compact, sent] = state.start.mock.calls.map(([call]) => call.input);
+    expect(compact.message.text).toBe("/compact");
+    expect(compact.message.spoken).toBe(true);
+    expect(sent.message.spoken).toBe(true);
+  });
+});

@@ -9,11 +9,12 @@ import { AsyncResult } from "effect/reactivity";
 import * as Option from "effect/Option";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { ReadAloudSection } from "./ReadAloudSection";
 
 const mocks = vi.hoisted(() => ({
   settings: null as ReadAloudSettings | null,
+  drivingMode: undefined as boolean | undefined,
   failures: 0,
   pendingKey: null as Promise<void> | null,
   catalogError: "",
@@ -22,7 +23,8 @@ const mocks = vi.hoisted(() => ({
   playback: { id: null, status: "idle" },
 }));
 vi.mock("@effect/atom-react", () => ({
-  useAtomValue: () => AsyncResult.success({ readAloud: mocks.settings }),
+  useAtomValue: () =>
+    AsyncResult.success({ readAloud: mocks.settings, drivingMode: mocks.drivingMode }),
 }));
 // Its provider logo loads Expo's image module, which this test environment does not run.
 vi.mock("./OpenRouterSignIn", () => ({ OpenRouterSignIn: () => null }));
@@ -31,8 +33,9 @@ vi.mock("../../state/preferences", () => ({
   saveMobilePreferences: {},
 }));
 vi.mock("../../state/use-atom-command", () => ({
-  useAtomCommand: () => async (patch: { readAloud: ReadAloudSettings }) => {
-    mocks.settings = patch.readAloud;
+  useAtomCommand: () => async (patch: { readAloud?: ReadAloudSettings; drivingMode?: boolean }) => {
+    if (patch.readAloud) mocks.settings = patch.readAloud;
+    if ("drivingMode" in patch) mocks.drivingMode = patch.drivingMode;
   },
 }));
 vi.mock("../../state/environments", () => ({
@@ -84,7 +87,32 @@ vi.mock("../../components/ui/ListChoiceRow", () => ({
     <button onClick={onPress}>{label}</button>
   ),
 }));
-vi.mock("../../components/ui/ListToggleRow", () => ({ ListToggleRow: () => null }));
+vi.mock("../../components/ui/ListToggleRow", () => ({
+  ListToggleRow: ({
+    label,
+    description,
+    value,
+    disabled,
+    onValueChange,
+  }: {
+    label: string;
+    description?: string;
+    value: boolean;
+    disabled?: boolean;
+    onValueChange(value: boolean): void;
+  }) => (
+    <label>
+      <input
+        type="checkbox"
+        aria-label={label}
+        aria-description={description}
+        checked={value}
+        disabled={disabled}
+        onChange={(event) => onValueChange(event.currentTarget.checked)}
+      />
+    </label>
+  ),
+}));
 vi.mock("../../components/ui/Sheet", () => ({
   Sheet: (props: { children?: ReactNode }) => <div>{props.children}</div>,
 }));
@@ -245,4 +273,41 @@ it("warns when the hosted provider has no key, with nothing to remove", async ()
   } finally {
     mocks.xaiKey = true;
   }
+});
+
+describe("driving mode switch", () => {
+  const drivingSwitch = (host: HTMLElement) =>
+    host.querySelector<HTMLInputElement>('input[aria-label="Driving mode"]');
+
+  it("is disabled while read aloud is off, with a hint to choose a provider", async () => {
+    mocks.settings = { ...DEFAULT_READ_ALOUD_SETTINGS, provider: "off" };
+    mocks.drivingMode = undefined;
+    await using screen = await mount();
+    expect(drivingSwitch(screen.host)?.disabled).toBe(true);
+    expect(drivingSwitch(screen.host)?.getAttribute("aria-description")).toBe(
+      "Choose a speech provider above to use driving mode.",
+    );
+  });
+
+  it("stays enabled when on, so it can be turned off after read aloud was", async () => {
+    mocks.settings = { ...DEFAULT_READ_ALOUD_SETTINGS, provider: "off" };
+    mocks.drivingMode = true;
+    await using screen = await mount();
+    expect(drivingSwitch(screen.host)?.checked).toBe(true);
+    expect(drivingSwitch(screen.host)?.disabled).toBe(false);
+    await act(async () => drivingSwitch(screen.host)!.click());
+    expect(mocks.drivingMode).toBe(false);
+  });
+
+  it("saves driving mode when turned on with a speech provider", async () => {
+    mocks.settings = { ...DEFAULT_READ_ALOUD_SETTINGS, provider: "system" };
+    mocks.drivingMode = undefined;
+    await using screen = await mount();
+    expect(drivingSwitch(screen.host)?.disabled).toBe(false);
+    expect(drivingSwitch(screen.host)?.getAttribute("aria-description")).toBe(
+      "Tell agents you're listening, so replies come back short and speakable.",
+    );
+    await act(async () => drivingSwitch(screen.host)!.click());
+    expect(mocks.drivingMode).toBe(true);
+  });
 });

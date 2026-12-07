@@ -554,6 +554,14 @@ describe("thread outbox", () => {
     ).toBe("remove");
   });
 
+  it("keeps a message's spoken flag across a restart", () => {
+    const spoken = {
+      ...queuedMessage({ messageId: "message-1", createdAt: "2026-06-08T10:00:01.000Z" }),
+      spoken: true,
+    } satisfies QueuedThreadMessage;
+    expect(decodeQueuedThreadMessage(encodeQueuedThreadMessage(spoken))).toEqual(spoken);
+  });
+
   it("round-trips queued PR checkout sources and gates incomplete creations from sending", () => {
     const base = queuedMessage({
       messageId: "message-1",

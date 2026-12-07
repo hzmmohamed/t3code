@@ -28,6 +28,30 @@ vi.mock("../lib/runtime", async () => {
 import { createMobilePreferencesState } from "./preferences";
 import { useAtomCommand } from "./use-atom-command";
 import * as MobilePreferences from "../persistence/mobile-preferences";
+import * as MobileDatabase from "../persistence/mobile-database";
+import * as MobileSecureStorage from "../persistence/mobile-secure-storage";
+
+/** Loads `stored` through the real store, as the app reads it from its database. */
+function loadStoredPreferences(stored: unknown) {
+  const database = MobileDatabase.MobileDatabase.of({
+    loadPreferencesJson: Effect.succeedSome({ payload: JSON.stringify(stored), updatedAt: 1 }),
+    savePreferencesJson: () => Effect.void,
+  } as unknown as MobileDatabase.MobileDatabase["Service"]);
+  const secureStorage = MobileSecureStorage.MobileSecureStorage.of({
+    getItem: () => Effect.succeed(null),
+    setItem: () => Effect.void,
+    removeItem: () => Effect.void,
+  });
+  return MobilePreferences.MobilePreferencesStore.pipe(
+    Effect.flatMap((store) => store.load),
+    Effect.provide(
+      MobilePreferences.layer.pipe(
+        Layer.provide(Layer.succeed(MobileDatabase.MobileDatabase, database)),
+        Layer.provide(Layer.succeed(MobileSecureStorage.MobileSecureStorage, secureStorage)),
+      ),
+    ),
+  );
+}
 
 function makePreferencesState(
   service: Omit<MobilePreferences.MobilePreferencesStore["Service"], "update"> &
@@ -51,6 +75,22 @@ function makePreferencesState(
     Atom.runtime(Layer.succeed(MobilePreferences.MobilePreferencesStore, completeService)),
   );
 }
+
+describe("stored driving mode", () => {
+  it.effect("loads a saved driving mode", () =>
+    Effect.gen(function* () {
+      expect((yield* loadStoredPreferences({ drivingMode: true })).drivingMode).toBe(true);
+      expect((yield* loadStoredPreferences({ drivingMode: false })).drivingMode).toBe(false);
+    }),
+  );
+
+  it.effect("ignores a driving mode that is not a boolean", () =>
+    Effect.gen(function* () {
+      const preferences = yield* loadStoredPreferences({ drivingMode: "yes" });
+      expect(preferences).not.toHaveProperty("drivingMode");
+    }),
+  );
+});
 
 describe("mobile preferences state", () => {
   it.effect("keeps both favorites when the React command sends updates before a render", () =>
