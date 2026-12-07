@@ -2269,7 +2269,7 @@ const waitsOnUser = (
   (item.type === "secret_request" && item.runId !== null && liveRunIds.has(item.runId));
 
 /** A message the person wrote themselves: not an agent, not a scheduled delivery. */
-export const isUserAuthoredMessage = (
+const isUserAuthoredMessage = (
   message: Pick<OrchestrationV2ConversationMessage, "createdBy" | "scheduledTaskId">,
 ): boolean => message.createdBy === "user" && message.scheduledTaskId === undefined;
 
