@@ -128,8 +128,9 @@ here**.
 
 Turn on **Driving mode** in **Settings → Voice → Read aloud** (or from a thread's header) when
 you're listening rather than reading. Messages you send while it's on tell the agent to reply
-briefly and without tables or code. Turning it off tells the agent once that you're back at a
-screen.
+briefly and without tables or code. After you turn it off, the next message you send tells the
+agent once that you're back at a screen. A message that steers a turn already running doesn't
+change this until the agent's next turn.
 
 System voices run on your device. Grok TTS, OpenRouter, and ElevenLabs send the reply text
 through your selected environment and use API billing. They share the API keys saved for dictation. Choose a model and
