@@ -22516,5 +22516,10 @@
   "db7510b9fd01d062": "재정의",
   "4b0d04596075e4c8": "모든 저장소가 기본 계정을 사용합니다. 소유자나 저장소별로 다른 로그인을 사용하려면 재정의를 추가하세요.",
   "1c62629150f90c20": "이 소유자의 모든 저장소",
-  "d474542c17ada902": "재정의 추가"
+  "d474542c17ada902": "재정의 추가",
+  "ec0c6298c756cb92": "Driving mode",
+  "a6dcbb6d87a0b3fa": "Choose a speech provider above to use driving mode.",
+  "9e8e37db37faedc6": "Tell agents you're listening, so replies come back short and speakable.",
+  "a2809dbde572acfa": "This environment can't be told you're driving. Update it to the latest version.",
+  "43c1df4b725473fe": "car hands free listening spoken replies short speakable voice read aloud"
 }

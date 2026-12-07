@@ -25474,5 +25474,10 @@
   "db7510b9fd01d062": "Nadpisania",
   "4b0d04596075e4c8": "Każde repozytorium używa konta domyślnego. Dodaj nadpisanie, aby użyć innego loginu dla właściciela lub repozytorium.",
   "1c62629150f90c20": "Wszystkie repozytoria tego właściciela",
-  "d474542c17ada902": "Dodaj nadpisanie"
+  "d474542c17ada902": "Dodaj nadpisanie",
+  "ec0c6298c756cb92": "Driving mode",
+  "a6dcbb6d87a0b3fa": "Choose a speech provider above to use driving mode.",
+  "9e8e37db37faedc6": "Tell agents you're listening, so replies come back short and speakable.",
+  "a2809dbde572acfa": "This environment can't be told you're driving. Update it to the latest version.",
+  "43c1df4b725473fe": "car hands free listening spoken replies short speakable voice read aloud"
 }

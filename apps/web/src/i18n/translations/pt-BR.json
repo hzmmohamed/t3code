@@ -23780,5 +23780,10 @@
   "db7510b9fd01d062": "Substituições",
   "4b0d04596075e4c8": "Todos os repositórios usam a conta padrão. Adicione uma substituição para usar outro login em um proprietário ou repositório.",
   "1c62629150f90c20": "Todos os repositórios deste proprietário",
-  "d474542c17ada902": "Adicionar substituição"
+  "d474542c17ada902": "Adicionar substituição",
+  "ec0c6298c756cb92": "Driving mode",
+  "a6dcbb6d87a0b3fa": "Choose a speech provider above to use driving mode.",
+  "9e8e37db37faedc6": "Tell agents you're listening, so replies come back short and speakable.",
+  "a2809dbde572acfa": "This environment can't be told you're driving. Update it to the latest version.",
+  "43c1df4b725473fe": "car hands free listening spoken replies short speakable voice read aloud"
 }
