@@ -403,3 +403,7 @@ it.each(["chatgpt", "openai"])(
     expect(settings.speechCorrectionWord).toBe("correct");
   },
 );
+
+it("drivingMode client setting defaults to off", () => {
+  expect(decodeClientSettings({}).drivingMode).toBe(false);
+});

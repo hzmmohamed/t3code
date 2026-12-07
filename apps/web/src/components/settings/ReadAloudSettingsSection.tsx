@@ -33,7 +33,8 @@ import {
   updateClientSettings,
 } from "../../hooks/useSettings";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
-import { useEnvironments } from "../../state/environments";
+import { useServerConfigs } from "../../state/entities";
+import { useEnvironments, usePrimaryEnvironmentId } from "../../state/environments";
 import { useEnvironmentScope, usePreparedConnection } from "../../state/session";
 import { runEnvironmentSpeech } from "../../speech/runEnvironmentSpeech";
 import { readAloudController } from "../../speech/readAloud";
@@ -545,7 +546,17 @@ export function ReadAloudSettingsSection() {
   const gt = useGT();
   const speedFormat = new Intl.NumberFormat(useFormattingLocale());
   const settings = useClientSettings((value) => value.readAloud);
+  const drivingMode = useClientSettings((value) => value.drivingMode);
   const { environments } = useEnvironments();
+  // Driving mode reaches the agent through the environment read-aloud is configured for, else the primary one.
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const drivingEnvironmentId = settings.environmentId ?? primaryEnvironmentId;
+  const serverConfigs = useServerConfigs();
+  const drivingConfig = drivingEnvironmentId ? serverConfigs.get(drivingEnvironmentId) : undefined;
+  const drivingUnsupported =
+    drivingMode &&
+    drivingConfig !== undefined &&
+    drivingConfig.environment.capabilities.spokenReplies !== true;
 
   const prepared = Option.getOrNull(usePreparedConnection(settings.environmentId));
   const [catalogVersion, setCatalogVersion] = useState(0);
@@ -984,6 +995,31 @@ export function ReadAloudSettingsSection() {
           />
         </>
       )}
+      <SettingsSearchTarget id="driving-mode">
+        <SettingsRow
+          title={gt`Driving mode`}
+          description={
+            settings.provider === "off"
+              ? gt`Choose a speech provider above to use driving mode.`
+              : gt`Tell agents you're listening, so replies come back short and speakable.`
+          }
+          status={
+            drivingUnsupported ? (
+              <span className="text-warning">
+                {gt`This environment can't be told you're driving. Update it to the latest version.`}
+              </span>
+            ) : undefined
+          }
+          control={
+            <Switch
+              aria-label={gt`Driving mode`}
+              checked={drivingMode}
+              disabled={settings.provider === "off"}
+              onCheckedChange={(checked) => void updateClientSettings({ drivingMode: checked })}
+            />
+          }
+        />
+      </SettingsSearchTarget>
     </SettingsSection>
   );
 }

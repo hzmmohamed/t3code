@@ -716,6 +716,12 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "driving-mode",
+    title: msg("Driving mode"),
+    to: "/settings/voice",
+    searchTerms: [msg("car hands free listening spoken replies short speakable voice read aloud")],
+  },
+  {
     id: "voice-microphone",
     title: msg("Microphone"),
     to: "/settings/voice",
