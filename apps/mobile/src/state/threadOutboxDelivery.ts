@@ -1001,7 +1001,7 @@ export function createThreadOutboxDelivery(): {
             text: "/compact",
             attachments: [],
             idleCompaction: "onReturn",
-            // An unspoken turn between spoken ones would tell the agent the user is back.
+            // Carries the device's state like every other send from it.
             ...(queuedMessage.spoken ? { spoken: true } : {}),
           },
           modelSelection: sendSettings.modelSelection,

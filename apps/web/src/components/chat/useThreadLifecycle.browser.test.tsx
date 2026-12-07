@@ -1,7 +1,8 @@
 import * as Cause from "effect/Cause";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { DEFAULT_READ_ALOUD_SETTINGS, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
@@ -39,6 +40,10 @@ vi.mock(import("../../state/entities"), async (importOriginal) => ({
 }));
 
 import { render } from "../../../test/render";
+import {
+  __resetClientSettingsPersistenceForTests,
+  __setClientSettingsForTests,
+} from "../../hooks/useSettings";
 import { useThreadLifecycle } from "./useThreadLifecycle";
 
 const environmentId = EnvironmentId.make("environment:test");
@@ -323,3 +328,37 @@ it.each([{ switchThread: false, resets: 1 }])(
     expect(resetLocalDispatch).toHaveBeenCalledTimes(resets);
   },
 );
+
+it("marks a goal command sent in driving mode as spoken", async () => {
+  setup();
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    drivingMode: true,
+    readAloud: { ...DEFAULT_READ_ALOUD_SETTINGS, provider: "system" },
+  });
+  try {
+    const switchRef = vi.fn(async () => ({ _tag: "Success", value: undefined }));
+    state.switchRef = switchRef;
+    const thread = threadInput("thread:a", "main");
+    await using _screen = await render(
+      <RestoreBranchHarness
+        thread={thread}
+        currentRouteThreadKeyRef={{ current: thread.routeThreadKey }}
+        refreshGitStatus={() => undefined}
+        focusComposer={() => undefined}
+      />,
+    );
+    await page.getByRole("button", { name: "Clear goal" }).click();
+    await vi.waitFor(() =>
+      expect(switchRef).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            message: expect.objectContaining({ text: "/goal clear", spoken: true }),
+          }),
+        }),
+      ),
+    );
+  } finally {
+    __resetClientSettingsPersistenceForTests();
+  }
+});

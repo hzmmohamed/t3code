@@ -88,6 +88,7 @@ import { environmentThreadDetails } from "../../state/threads";
 import { type SideThreadOpenIntent, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { openSideThread, resolveThreadOpenRoute } from "../../lib/sideChatPane";
 import type { useLocalDispatchState } from "./useLocalDispatchState";
+import { spokenMessageFlag } from "./spokenMessageFlag";
 const RELATED_THREAD_SHELL_WAIT_MS = 1_000;
 
 function actionErrorMessage(error: unknown): string {
@@ -556,6 +557,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     const threadId = activeThread.id;
     const messageId = newMessageId();
     const createdAt = new Date().toISOString();
+    const spokenFlag = spokenMessageFlag();
     sendInFlightRef.current = true;
     beginLocalDispatch();
     setThreadError(threadId, null);
@@ -587,7 +589,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
             environmentId,
             input: {
               threadId,
-              message: { messageId, role: "user", text, attachments: [] },
+              message: { messageId, role: "user", text, attachments: [], ...spokenFlag },
               modelSelection: context.selectedModelSelection,
               runtimeMode,
               interactionMode: DEFAULT_INTERACTION_MODE,
