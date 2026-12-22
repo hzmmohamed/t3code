@@ -136,6 +136,7 @@ export class AgentServiceError extends Schema.TaggedError<AgentServiceError>()(
     message: Schema.String,
     /** The last log lines, for a service that failed to come up. */
     logTail: Schema.optional(Schema.Array(Schema.String)),
+    cause: Schema.optional(Schema.Defect()),
   },
 ) {}
 

@@ -1,3 +1,4 @@
+import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -77,7 +78,7 @@ describe("classifyBackgroundCommand", () => {
 });
 
 const T0 = Date.parse("2026-12-22T10:00:00.000Z");
-const iso = (offsetMs: number) => new Date(T0 + offsetMs).toISOString();
+const iso = (offsetMs: number) => DateTime.formatIso(DateTime.makeUnsafe(T0 + offsetMs));
 const lease = (id: string) => ({ id, holder: id, threadId: null, since: iso(0) });
 const service = (overrides: Partial<Parameters<typeof agentServiceAttention>[0]> = {}) => ({
   state: "ready" as const,

@@ -97,7 +97,7 @@ const SERVER_SUBCOMMANDS = new Set([
 const ONE_SHOT = /(^|[\s:.\-_])(build|test|lint|typecheck|check|install)([\s:.\-_]|$)/u;
 
 /** Server-like by its text: §4.3's first guess, before any listening port is known. */
-export function looksLikeServer(command: string): boolean {
+function looksLikeServer(command: string): boolean {
   const tokens = runningStep(command);
   const [program, ...rest] = tokens;
   if (program === undefined) return false;
@@ -151,10 +151,7 @@ type ClassifiedTask = Pick<
 >;
 
 /** A background command the classifier calls a service; never a subagent or a monitor. */
-export function isGuessedServiceTask(
-  task: ClassifiedTask,
-  overrides?: CommandKindOverrides,
-): boolean {
+function isGuessedServiceTask(task: ClassifiedTask, overrides?: CommandKindOverrides): boolean {
   if (task.kind !== "command") return false;
   const command = task.command ?? task.description;
   return command !== undefined && classifyBackgroundCommand(command, overrides) === "service";
@@ -175,7 +172,7 @@ export function partitionBackgroundWork<Task extends ClassifiedTask>(
 
 export const DEFAULT_SERVICE_IDLE_MINUTES = 30;
 export const DEFAULT_HEAVY_SERVICE_CAP = 3;
-export const UNHEALTHY_ATTENTION_MS = 30_000;
+const UNHEALTHY_ATTENTION_MS = 30_000;
 
 export const OWNER_LEASE_PREFIX = "owner:";
 

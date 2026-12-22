@@ -310,7 +310,7 @@ const layerAdvertisedTools = McpHttpServer.layerTools.pipe(
   Layer.provide(PullRequestSyncReactor.layer),
   Layer.provide(layerPeersAndHandoff),
   // Registration only stores tool definitions, so the handlers' services are never called.
-  Layer.provide(Layer.mock(AgentServices.AgentServices)({})),
+  Layer.provide(AgentServices.layerUnavailable),
 );
 
 const utf8Bytes = (text: string) => Buffer.byteLength(text, "utf8");

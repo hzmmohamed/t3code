@@ -168,7 +168,7 @@ function safeRegex(pattern: string): RegExp | null {
   }
 }
 
-export function parseReadiness(ready: string | undefined): AgentServiceReadiness | null {
+function parseReadiness(ready: string | undefined): AgentServiceReadiness | null {
   if (ready === undefined) return null;
   if (/^https?:\/\//u.test(ready)) return { kind: "http", url: ready };
   const [prefix, ...rest] = ready.split(":");
@@ -447,10 +447,11 @@ const make = Effect.gen(function* () {
       .pipe(
         Scope.provide(scope),
         Effect.mapError(
-          () =>
+          (cause) =>
             new AgentServiceError({
               reason: "spawn-failed",
               message: `${input.name} did not start.`,
+              cause,
             }),
         ),
       );
@@ -586,10 +587,11 @@ const make = Effect.gen(function* () {
   const agentSvc = (args: ReadonlyArray<string>) =>
     runner.run({ command: "agent-svc", args, timeout: Duration.seconds(30) }).pipe(
       Effect.mapError(
-        () =>
+        (cause) =>
           new AgentServiceError({
             reason: "unsupported",
             message: "This service belongs to agent-svc, which is not available here.",
+            cause,
           }),
       ),
     );
@@ -730,6 +732,7 @@ const make = Effect.gen(function* () {
         return yield* new AgentServiceError({
           reason: "spawn-failed",
           message: "The job did not start.",
+          cause: output.failure,
         });
       }
       const result = output.success;
@@ -864,6 +867,30 @@ const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(AgentServices, make);
+
+/** No services and no way to start one: for hosts and tests that never run them. */
+export const layerUnavailable = Layer.sync(AgentServices, () => {
+  const unavailable = Effect.fn("AgentServices.unavailable")(function* () {
+    return yield* new AgentServiceError({
+      reason: "unsupported",
+      message: "Services are not available here.",
+    });
+  });
+  const ignored = Effect.fn("AgentServices.ignored")(function* () {});
+  const empty: AgentServicesSnapshot = { services: [], commandKindOverrides: [] };
+  return AgentServices.of({
+    snapshot: Effect.succeed(empty),
+    changes: Stream.make(empty),
+    up: unavailable,
+    down: unavailable,
+    logs: unavailable,
+    setKeep: unavailable,
+    setCommandKind: ignored,
+    runJob: unavailable,
+    releaseThread: ignored,
+    resolveName: unavailable,
+  });
+});
 
 const THREAD_SCOPE_ENDS = new Set(["thread.settled", "thread.archived", "thread.deleted"]);
 
