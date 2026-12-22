@@ -301,7 +301,7 @@ function unsettledStoppedProviderTurn(
  * sent. Runs started by agents, notifications or schedules inherit the person's state. A failed read
  * sends no note, like the MCP app notes.
  */
-export const spokenReplyContextForProvider = Effect.fn(
+const spokenReplyContextForProvider = Effect.fn(
   "ProviderTurnStartService.spokenReplyContextForProvider",
 )(function* (projectionStore: ProjectionStore.ProjectionStoreV2Shape, threadId: ThreadId) {
   return yield* projectionStore
