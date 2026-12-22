@@ -44,6 +44,7 @@ export type T3McpToolSummaryAction =
   | "worktree-handoff"
   | "worktree-list"
   | "worktree-status"
+  | "services"
   | "project-list"
   | "project-read"
   | "project-create"
@@ -274,6 +275,11 @@ const T3_MCP_TOOL_DEFINITIONS = {
     "worktree-handoff",
   ),
   t3_worktree_status: tool(["Get", "Getting", "Got", "thread worktree status"], "worktree-status"),
+  service_up: tool(["Start", "Starting", "Started", "a service"], "services"),
+  service_status: tool(["List", "Listing", "Listed", "services"], "services"),
+  service_logs: tool(["Read", "Reading", "Read", "service logs"], "services"),
+  service_down: tool(["Stop", "Stopping", "Stopped", "a service"], "services"),
+  job_run: tool(["Run", "Running", "Ran", "a job against services"], "services"),
   preview_status: tool(["Get", "Getting", "Got", "preview browser status"], "browser", "browser"),
   preview_open: tool(
     ["Open", "Opening", "Opened", "a page in the preview browser"],

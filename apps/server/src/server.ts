@@ -1,4 +1,5 @@
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
+import * as AgentServices from "./agentServices/AgentServices.ts";
 import * as DatabaseMigrationProgress from "./persistence/DatabaseMigrationProgress.ts";
 import type { RelayManagedEndpointRuntimeConfig } from "@t3tools/contracts/relay";
 import * as Random from "effect/Random";
@@ -794,7 +795,12 @@ const layerServerRestart = Layer.effect(
   }),
 );
 
+const layerAgentServices = Layer.effectDiscard(AgentServices.releaseOnThreadEnd).pipe(
+  Layer.provideMerge(AgentServices.layer),
+);
+
 const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
+  layerAgentServices,
   AgentAwarenessRelay.layer,
   ProviderHostPathWatcher.layer.pipe(Layer.provide(layerDesktopTelemetryReceiver)),
   HeldHooksWaker.layer,

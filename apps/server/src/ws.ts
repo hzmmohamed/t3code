@@ -306,6 +306,7 @@ import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
+import * as AgentServices from "./agentServices/AgentServices.ts";
 import * as HostResources from "./resourceTelemetry/HostResources.ts";
 import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
 import { commandFeatureUsage, featureUsage } from "./telemetry/FeatureUsage.ts";
@@ -1243,6 +1244,11 @@ const SERVER_LIFECYCLE_TELEMETRY_WS_RPC_TAGS = [
   WS_METHODS.serverGetResourceTelemetryHistory,
   WS_METHODS.serverRetryResourceTelemetry,
   WS_METHODS.subscribeResourceTelemetry,
+  WS_METHODS.subscribeAgentServices,
+  WS_METHODS.agentServicesStop,
+  WS_METHODS.agentServicesSetKeep,
+  WS_METHODS.agentServicesLogs,
+  WS_METHODS.agentServicesSetCommandKind,
 ] as const;
 export const ServerLifecycleAndTelemetryWsRpcGroup = pickServerWsRpcGroup(
   SERVER_LIFECYCLE_TELEMETRY_WS_RPC_TAGS,
@@ -2830,6 +2836,7 @@ export const layerServerLifecycleAndTelemetryWsRpc = (currentSessionId: AuthSess
       const lifecycleEvents = yield* ServerLifecycleEvents.ServerLifecycleEvents;
       const backgroundPolicy = yield* BackgroundPolicy.BackgroundPolicy;
       const resourceTelemetry = yield* ResourceTelemetry.ResourceTelemetry;
+      const agentServices = yield* AgentServices.AgentServices;
       const rpcClientIds = yield* Ref.make(new Set<RpcClientId>());
       yield* Effect.addFinalizer(() =>
         Ref.get(rpcClientIds).pipe(
@@ -2883,6 +2890,11 @@ export const layerServerLifecycleAndTelemetryWsRpc = (currentSessionId: AuthSess
               return Stream.concat(rpcInitialItems(snapshotEvents), liveEvents);
             }),
           ),
+        [WS_METHODS.subscribeAgentServices]: (_input) => agentServices.changes,
+        [WS_METHODS.agentServicesStop]: (input) => agentServices.down(input).pipe(Effect.asVoid),
+        [WS_METHODS.agentServicesSetKeep]: (input) => agentServices.setKeep(input),
+        [WS_METHODS.agentServicesLogs]: (input) => agentServices.logs(input),
+        [WS_METHODS.agentServicesSetCommandKind]: (input) => agentServices.setCommandKind(input),
         [WS_METHODS.subscribeResourceTelemetry]: (_input) =>
           Stream.unwrap(
             Effect.map(resourceTelemetry.subscribe, ({ latest, changes }) =>
