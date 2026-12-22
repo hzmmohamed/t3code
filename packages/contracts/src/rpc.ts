@@ -5,6 +5,15 @@ import {
   OrchestrationV2SearchThreadsInput,
   OrchestrationV2SearchThreadsResult,
 } from "./orchestrationV2.ts";
+import {
+  AgentCommandKindOverride,
+  AgentServiceError,
+  AgentServiceLogs,
+  AgentServiceLogsInput,
+  AgentServiceSetKeepInput,
+  AgentServicesSnapshot,
+  AgentServiceTarget,
+} from "./agentServices.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   AgentMcpServers,
@@ -816,6 +825,11 @@ export const WS_METHODS = {
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
   subscribeResourceTelemetry: "subscribeResourceTelemetry",
+  subscribeAgentServices: "subscribeAgentServices",
+  agentServicesStop: "agentServices.stop",
+  agentServicesSetKeep: "agentServices.setKeep",
+  agentServicesLogs: "agentServices.logs",
+  agentServicesSetCommandKind: "agentServices.setCommandKind",
 } as const;
 
 const WsServerUpsertKeybindingRpc = Rpc.make(WS_METHODS.serverUpsertKeybinding, {
@@ -2765,6 +2779,34 @@ const WsSubscribeResourceTelemetryRpc = Rpc.make(WS_METHODS.subscribeResourceTel
   stream: true,
 });
 
+const WsSubscribeAgentServicesRpc = Rpc.make(WS_METHODS.subscribeAgentServices, {
+  payload: Schema.Struct({}),
+  success: AgentServicesSnapshot,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
+const WsAgentServicesStopRpc = Rpc.make(WS_METHODS.agentServicesStop, {
+  payload: AgentServiceTarget,
+  error: Schema.Union([AgentServiceError, EnvironmentAuthorizationError]),
+});
+
+const WsAgentServicesSetKeepRpc = Rpc.make(WS_METHODS.agentServicesSetKeep, {
+  payload: AgentServiceSetKeepInput,
+  error: Schema.Union([AgentServiceError, EnvironmentAuthorizationError]),
+});
+
+const WsAgentServicesLogsRpc = Rpc.make(WS_METHODS.agentServicesLogs, {
+  payload: AgentServiceLogsInput,
+  success: AgentServiceLogs,
+  error: Schema.Union([AgentServiceError, EnvironmentAuthorizationError]),
+});
+
+const WsAgentServicesSetCommandKindRpc = Rpc.make(WS_METHODS.agentServicesSetCommandKind, {
+  payload: AgentCommandKindOverride,
+  error: EnvironmentAuthorizationError,
+});
+
 export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthorization>()(
   "t3/contracts/RpcScopeAuthorization",
   { error: EnvironmentAuthorizationError },
@@ -3029,6 +3071,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,
   WsSubscribeResourceTelemetryRpc,
+  WsSubscribeAgentServicesRpc,
+  WsAgentServicesStopRpc,
+  WsAgentServicesSetKeepRpc,
+  WsAgentServicesLogsRpc,
+  WsAgentServicesSetCommandKindRpc,
   WsOrchestrationV2DispatchCommandRpc,
   WsOrchestrationV2GetWorkflowScriptRpc,
   WsOrchestrationV2GetNativeChildWorkRpc,
