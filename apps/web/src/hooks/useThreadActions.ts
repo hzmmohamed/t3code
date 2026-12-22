@@ -76,6 +76,10 @@ import { showThreadUndoNotice } from "./showThreadUndoNotice";
 import { useAtomCommand } from "../state/use-atom-command";
 import { threadTriagePermitted, useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useAtomQueryRunner } from "../state/use-atom-query-runner";
+import { ownerLeaseId } from "@t3tools/shared/agentServices";
+import { readAgentServicesSnapshot } from "../agentServicesView";
+import { requestServiceSettle } from "../serviceSettleDialog";
+import { agentServicesEnvironment } from "../state/agentServices";
 
 export class ThreadArchiveBlockedError extends Schema.TaggedError<ThreadArchiveBlockedError>()(
   "ThreadArchiveBlockedError",
@@ -359,6 +363,9 @@ export function useThreadActions() {
     { reportFailure: false },
     threadTriagePermitted,
   );
+  const setServiceKeep = useAtomCommand(agentServicesEnvironment.setKeep, {
+    label: "settle keep service",
+  });
   const unsettleThreadMutation = useOrchestrationCommand(
     threadEnvironment.unsettle,
     { reportFailure: false },
@@ -1014,6 +1021,34 @@ export function useThreadActions() {
       );
     }
     const resolved = resolveThreadTarget(target);
+    // Settling ends the thread's scope, which stops its services; ask which to keep first.
+    const running = (readAgentServicesSnapshot(target.environmentId)?.services ?? []).filter(
+      (service) =>
+        service.source === "t3" &&
+        service.state !== "stopped" &&
+        service.leases.some((lease) => lease.id === ownerLeaseId(target.threadId)),
+    );
+    if (running.length > 0) {
+      const choices = await requestServiceSettle({
+        threadTitle: resolved?.thread.title ?? null,
+        rows: running.map((service) => ({
+          id: service.id,
+          name: service.name,
+          users: service.leases.filter((lease) => lease.id !== ownerLeaseId(target.threadId))
+            .length,
+          keep: service.keep,
+        })),
+      });
+      if (choices === null) return AsyncResult.success(undefined);
+      for (const service of running) {
+        const keep = choices?.get(service.id) === "keep";
+        if (keep === service.keep) continue;
+        await setServiceKeep({
+          environmentId: target.environmentId,
+          input: { id: service.id, keep },
+        });
+      }
+    }
     const nowIso = new Date().toISOString();
     const wokeAt = resolved ? threadWokeAt(resolved.thread, { now: nowIso }) : null;
     const undoPlan = ThreadUndo.planThreadUndo("settle", resolved?.thread);

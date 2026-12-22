@@ -19,7 +19,11 @@ import { useId, useState, type ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
-import { useChildThreadInputs, useQuietThreadShell } from "../../state/entities";
+import {
+  useChildThreadInputs,
+  useQuietThreadShell,
+  useQuietThreadShellSelector,
+} from "../../state/entities";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
 import { InlineButton } from "../ui/button";
@@ -31,6 +35,9 @@ import { useThreadNowDisclosure } from "./ThreadNow";
 import { threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
 import { SubagentTurnItemLink } from "./V2LifecycleRow";
 import { WatchedPullRequests } from "./WatchedPullRequests";
+import { commandSignature } from "@t3tools/shared/agentServices";
+import { agentServicesEnvironment } from "../../state/agentServices";
+import { useAtomCommand } from "../../state/use-atom-command";
 
 interface BackgroundWorkCommonProps {
   readonly environmentId: EnvironmentId;
@@ -231,6 +238,17 @@ function BackgroundWorkDetailsContent(
   const streamsOutput = useCommandOutputStreaming(props.environmentId);
   const parentRef = scopeThreadRef(props.environmentId, props.threadId);
   const requests = useChildThreadInputs(parentRef);
+  const projectId = useQuietThreadShellSelector(parentRef, (shell) => shell?.projectId);
+  const setCommandKind = useAtomCommand(agentServicesEnvironment.setCommandKind, {
+    label: "background command is a service",
+  });
+  const markService = (command: string) => {
+    if (projectId === undefined) return;
+    void setCommandKind({
+      environmentId: props.environmentId,
+      input: { projectId, signature: commandSignature(command), kind: "service" },
+    });
+  };
   const watches = props.tasks.filter(isPullRequestWatchTask);
   const sections = buildBackgroundSections(
     props.tasks,
@@ -360,6 +378,11 @@ function BackgroundWorkDetailsContent(
                             />
                           ) : null}
                         </ShellCommandBlock>
+                      ) : null}
+                      {task.kind === "command" && command && projectId !== undefined ? (
+                        <InlineButton onClick={() => markService(command)}>
+                          <T>It's a service</T>
+                        </InlineButton>
                       ) : null}
                     </div>
                   </BackgroundWorkBranchRow>

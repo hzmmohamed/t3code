@@ -408,6 +408,10 @@
       "types": "./src/state/peerPairingCode.ts",
       "default": "./src/state/peerPairingCode.ts"
     },
+    "./state/agentServices": {
+      "types": "./src/state/agentServices.ts",
+      "import": "./src/state/agentServices.ts"
+    },
     "./state/preview": {
       "types": "./src/state/preview.ts",
       "default": "./src/state/preview.ts"

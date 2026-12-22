@@ -500,6 +500,11 @@ const ACTIVE_RUN_STATUSES: ReadonlySet<string> = new Set([
 const EMPTY_PROVIDER_MODELS: ServerProvider["models"] = [];
 const EMPTY_USAGE_LIMIT_SOURCES: UsageLimitSourceSnapshots = [];
 import type { CodexArtifactTemplate } from "@t3tools/shared/codexArtifactTemplates";
+import {
+  commandKindOverrides,
+  splitThreadBackgroundWork,
+  useAgentServicesSnapshot,
+} from "../agentServicesView";
 
 const EMPTY_FEEDBACK_SUBMISSIONS: ReadonlyArray<CodexFeedbackSubmission> = [];
 const EMPTY_PROVIDER_SKILLS: ServerProvider["skills"] = [];
@@ -1876,9 +1881,17 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadLiveTokenUsage,
     activeProviderThread,
   );
-  const pendingBackgroundTasks = deriveThreadPendingBackgroundTasks(
+  const allPendingBackgroundTasks = deriveThreadPendingBackgroundTasks(
     serverProjection,
     serverThreadShell,
+  );
+  const agentServicesSnapshot = useAgentServicesSnapshot(
+    isServerThread ? (activeThread?.environmentId ?? null) : null,
+  );
+  // Servers the agent left running show in the header's Services strip, not as running work.
+  const { jobs: pendingBackgroundTasks, services: guessedServiceTasks } = splitThreadBackgroundWork(
+    allPendingBackgroundTasks,
+    commandKindOverrides(agentServicesSnapshot, activeProject?.id),
   );
   const activeWorkStartedAt =
     deriveActiveWorkStartedAt(activeActivityRun, activeRuntime, localDispatchStartedAt) ??
@@ -4205,6 +4218,8 @@ export default function ChatView(props: ChatViewProps) {
                 ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
+              guessedServiceTasks={guessedServiceTasks}
+              threadSettled={activeThreadShell?.settledOverride === "settled"}
             />
           </header>
         )}
