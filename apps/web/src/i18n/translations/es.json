@@ -19661,6 +19661,27 @@
       "name"
     ]
   ],
+  "0f57a95ad93f03a4": [
+    "Used by · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " job ran"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " jobs ran"
+        ]
+      }
+    ]
+  ],
   "466816bf060605be": "No log lines.",
   "76e4ff7560da1bd8": "guessed",
   "be7ee163f0ada047": [
@@ -19674,14 +19695,6 @@
   ],
   "4193e5cda5c1b65e": "Stop",
   "5b70b60dc8010b35": "Guessed from a background command; no readiness probe.",
-  "c5d2a104ede35a16": [
-    "Used by · ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " jobs ran"
-  ],
   "eed3a62ea04f62c7": "running",
   "98221e86b713e652": "Comprobando…",
   "82bae19370780d87": "Volver a comprobar",

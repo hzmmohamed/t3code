@@ -79,7 +79,7 @@ function ServiceSettleForm(props: {
           )}
         </AlertDialogDescription>
       </AlertDialogHeader>
-      <ul className="m-0 flex list-none flex-col gap-2 px-6 p-0">
+      <ul className="m-0 flex list-none flex-col gap-2 px-6 py-0">
         {props.rows.map((row) => (
           <li key={row.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
             <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />
@@ -112,7 +112,7 @@ function ServiceSettleForm(props: {
           </li>
         ))}
       </ul>
-      <p className="m-0 px-6 text-xs text-muted-foreground">
+      <p className="m-0 px-6 pt-2 pb-5 text-xs text-muted-foreground">
         <T>Keep: it stops once nothing has used it for 30 minutes.</T>
       </p>
       <AlertDialogFooter>

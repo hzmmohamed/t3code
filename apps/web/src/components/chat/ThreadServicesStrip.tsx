@@ -11,8 +11,8 @@ import type {
   ProjectId,
   ThreadId,
 } from "@t3tools/contracts";
-import { agentServiceAttention } from "@t3tools/shared/agentServices";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { agentServiceAttention, OWNER_LEASE_PREFIX } from "@t3tools/shared/agentServices";
+import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -146,7 +146,12 @@ function ServiceChip(props: {
         });
   const ports =
     service?.ports ?? (item.kind === "guessed" ? item.ports.map((port) => port.port) : []);
-  const users = service?.leases.length ?? 0;
+  // The owner's own lease is not a user; jobs and other threads are.
+  const users =
+    service?.leases.filter(
+      (lease) =>
+        !(lease.id.startsWith(OWNER_LEASE_PREFIX) && lease.threadId === service.ownerThreadId),
+    ).length ?? 0;
   const stateWord =
     state === "ready"
       ? gt({ context: "service state" })`ready`
@@ -359,9 +364,13 @@ function ServicePanel(props: {
       {service !== null && service.recentJobs.length > 0 ? (
         <section className="flex flex-col gap-1">
           <h3 className="text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
-            <T>
-              Used by · <Var>{service.jobCount}</Var> jobs ran
-            </T>
+            {gt`Used by · ${plural(
+              { count: service.jobCount },
+              {
+                one: part`${{ count: service.jobCount }} job ran`,
+                other: part`${{ count: service.jobCount }} jobs ran`,
+              },
+            )}`}
           </h3>
           <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-xs">
             {service.recentJobs.slice(0, 3).map((job) => (

@@ -821,12 +821,16 @@ const make = Effect.gen(function* () {
         ticks === null || previous === undefined
           ? null
           : Math.round(((ticks - previous.ticks) / ((at - previous.at) / 1_000)) * 10) / 10;
+      // Re-probe with a TCP connect where a port is known, so health checks stay out of its logs.
+      const healthPort = entry.service.ports[0];
       const healthy =
         entry.service.state === "starting" ||
         entry.service.readiness?.kind === "log" ||
         entry.service.readiness?.kind === "command"
           ? null
-          : yield* probeOnce(entry);
+          : healthPort === undefined
+            ? yield* probeOnce(entry)
+            : yield* tcpOpen(healthPort);
       const ports = yield* listeningPorts(entry.pid);
       yield* update(id, (service, now) => ({
         ...service,
