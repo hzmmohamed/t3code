@@ -574,6 +574,10 @@
       "types": "./src/Array.ts",
       "import": "./src/Array.ts"
     },
+    "./agentServices": {
+      "types": "./src/agentServices.ts",
+      "import": "./src/agentServices.ts"
+    },
     "./orchestrationV2PendingBackgroundWork": {
       "types": "./src/orchestrationV2PendingBackgroundWork.ts",
       "import": "./src/orchestrationV2PendingBackgroundWork.ts"

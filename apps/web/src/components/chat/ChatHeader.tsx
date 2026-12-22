@@ -54,6 +54,10 @@ import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import type { OrchestrationV2PendingBackgroundTask } from "@t3tools/contracts";
+import { ThreadServicesStrip } from "./ThreadServicesStrip";
+
+const EMPTY_TASKS: ReadonlyArray<OrchestrationV2PendingBackgroundTask> = [];
 
 interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
@@ -69,6 +73,8 @@ interface ChatHeaderProps {
   onNewThreadInProject?: (() => void) | undefined;
   onOpenProjectSettings?: (() => void) | undefined;
   onFindInThread?: ((threadRef: ScopedThreadRef) => void) | undefined;
+  guessedServiceTasks?: ReadonlyArray<OrchestrationV2PendingBackgroundTask> | undefined;
+  threadSettled?: boolean | undefined;
 }
 
 function resolveRenameCommit(input: {
@@ -94,6 +100,8 @@ export const ChatHeader = memo(function ChatHeader({
   onNewThreadInProject,
   onOpenProjectSettings,
   onFindInThread,
+  guessedServiceTasks = EMPTY_TASKS,
+  threadSettled = false,
 }: ChatHeaderProps) {
   const gt = useGT();
   const projects = useProjects();
@@ -454,6 +462,15 @@ export const ChatHeader = memo(function ChatHeader({
           ) : null}
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
+      {isServerThread ? (
+        <ThreadServicesStrip
+          environmentId={activeThreadEnvironmentId}
+          threadId={activeThreadId}
+          projectId={activeProject?.id ?? null}
+          guessedTasks={guessedServiceTasks}
+          threadSettled={threadSettled}
+        />
+      ) : null}
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>
   );

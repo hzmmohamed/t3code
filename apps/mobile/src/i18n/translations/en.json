@@ -5999,6 +5999,26 @@
       }
     ]
   ],
+  "effbf28e9bc34ada": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Used services ", ["count"], " time"],
+        "other": ["Used services ", ["count"], " times"]
+      }
+    ]
+  ],
+  "d9e62a590d81c79b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to use services ", ["count"], " time"],
+        "other": ["Tried to use services ", ["count"], " times"]
+      }
+    ]
+  ],
   "7190e762ca0ec658": [
     [
       "count",

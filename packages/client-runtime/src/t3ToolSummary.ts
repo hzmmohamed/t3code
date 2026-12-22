@@ -1482,6 +1482,29 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "services": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Used services ${{ count }} time`,
+                other: part`Used services ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to use services ${{ count }} time`,
+                other: part`Tried to use services ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "worktree-status": {
       const count = selected.length;
       label = done

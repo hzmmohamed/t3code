@@ -1613,6 +1613,26 @@
       }
     ]
   ],
+  "effbf28e9bc34ada": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Used services ", ["count"], " time"],
+        "other": ["Used services ", ["count"], " times"]
+      }
+    ]
+  ],
+  "d9e62a590d81c79b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to use services ", ["count"], " time"],
+        "other": ["Tried to use services ", ["count"], " times"]
+      }
+    ]
+  ],
   "7190e762ca0ec658": [
     [
       "count",
@@ -7926,6 +7946,35 @@
   "0f653542ff9c0cae": [["action"], " pour ", ["serverLabel"]],
   "f8725d62bc72896d": "Changez de canal dans À propos → Canal de mise à jour",
   "048a22fa4de22f96": "Mettez à jour l’app desktop sur cette machine pour mettre à jour ce serveur.",
+  "711f64dd25c53cf5": ["What happens to ", ["name"]],
+  "623169365f7073b1": "Settle this thread?",
+  "7aacea2ba5ccc34e": [
+    "Settle ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "?"
+  ],
+  "51e7dea8ec67ff26": "A service it started is still running.",
+  "6cb90c6e5fd89c90": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " services it started are still running."
+  ],
+  "fc6a9d3adc5e8111": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " using"
+  ],
+  "b4acca96076bee2b": "Stop",
+  "3bf311b580cf42eb": "Keep",
+  "d194d9838c4104d9": "Keep: it stops once nothing has used it for 30 minutes.",
+  "1761ce91aaf9b6f9": "Settle",
   "8df5e79b235d946a": ["Régénération… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Régénérer les titres (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Désépingler (", ["count"], ")"],
@@ -8449,7 +8498,11 @@
           [
             "term",
             "select",
-            { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "demande de modification",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8458,7 +8511,11 @@
           [
             "term",
             "select",
-            { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -10528,6 +10585,7 @@
   "ec4a8e73f4673cde": "Ignorer l’avis de changement de branche",
   "c186a804cc67f057": "Ouvrir l’approbation",
   "f7a70ef48552c98f": "Ouvrir la question",
+  "ede73c704ec33d9c": "It's a service",
   "9ac6bebc42b426de": "Reprendre",
   "426354e32729bb5a": "Effacer",
   "0e3886b02fb92ae3": "L’agent ne répond pas à l’arrêt",
@@ -10998,6 +11056,39 @@
   ],
   "92347683e33e9f02": "Rediriger vers cette machine, pour toute app ici",
   "3c7763243445b28d": "Arrêter le serveur",
+  "846d65b7edc5677a": "Services",
+  "4e85bed33e992e1a": "ready",
+  "35ecc80a49a3bfa5": "running",
+  "81eb1d320e71fa6b": "starting",
+  "89f789b8c1d1b3e4": "unhealthy",
+  "4cecec0b5e79d483": "stopped",
+  "cdaf5680b4117c78": ["Service ", ["name"], ", ", ["state"]],
+  "2ad3b92f76019900": ["Could not stop ", ["name"]],
+  "0f57a95ad93f03a4": [
+    "Used by · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " job ran"],
+        "other": [["count"], " jobs ran"]
+      }
+    ]
+  ],
+  "466816bf060605be": "No log lines.",
+  "76e4ff7560da1bd8": "guessed",
+  "be7ee163f0ada047": [
+    " ",
+    "· CPU ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " %"
+  ],
+  "4193e5cda5c1b65e": "Stop",
+  "5b70b60dc8010b35": "Guessed from a background command; no readiness probe.",
+  "eed3a62ea04f62c7": "running",
   "98221e86b713e652": "Vérification…",
   "82bae19370780d87": "Vérifier à nouveau",
   "16a8dea865f34121": "Projet de destination",
@@ -11260,6 +11351,25 @@
       "i": 1,
       "v": "v"
     }
+  ],
+  "e2c59ad098a2f3e1": "Logs · last 5 min",
+  "529faf6ae0a1ea0a": "Keep running after this thread settles",
+  "3f847a73e122389a": "Not a service",
+  "794b951e26ea51af": [
+    "Stops after ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min unused."
+  ],
+  "a2fc4e0c14ac0845": [
+    "Stops when this thread settles, or ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min unused."
   ],
   "55b936e3014e16c8": "Ouvrir le diff",
   "0a669d9783403000": "Ouvrir le diff",
@@ -13705,7 +13815,17 @@
   "ec4bf0bce12d6b9c": "Association...",
   "3e42814d5a07cf27": "Associer",
   "2fa87a620c5db1e0": "Associer une pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " veut fusionner dans ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " veut fusionner dans ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Impossible d’enregistrer l’accès des mainteneurs",
   "0132728080519974": [
     "Impossible de copier le lien de la ",
@@ -15364,7 +15484,14 @@
   "90084d8fffa782d8": "Associée par vous",
   "d7ed527e069220cf": "Créée depuis ce fil",
   "8f6d43742110dd63": "Associée par l’agent",
-  "a3d03da7c8b9912e": ["associée", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "associée",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Trouvée dans la pile",
   "edd5611a96a67013": "Écartée",
   "3d6039f3e56f6448": "En attente de l’état de l’hôte",
@@ -15397,10 +15524,24 @@
   "5f029a6440de2840": "Éléments associés indisponibles",
   "f4c3f09d10b451b3": "L’environnement du fil n’est pas disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " associée"], "other": [["count"], " associées"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " associée"],
+        "other": [["count"], " associées"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " ouverte"], "other": [["count"], " ouvertes"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ouverte"],
+        "other": [["count"], " ouvertes"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Surveillance : l’agent se réveille quand les checks se terminent, que quelqu’un commente ou que la branche entre en conflit",
   "15a560968264b0ed": "Ouvrir",
@@ -16096,7 +16237,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -23835,8 +23985,21 @@
   "a0a40e4f3b7652dd": ["Entrées du ", ["label"]],
   "6bfbb7478e35f0f6": "dictionnaire",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "c626556267b04869": "La dictée n’a pas été envoyée. Sécurisez ou retirez les clés du brouillon d’origine, puis renvoyez-le.",
@@ -23860,11 +24023,21 @@
     " dans les réglages de Gestion de versions."
   ],
   "a21254b9f28477f8": ["Compte ", ["label"], " pour ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Par défaut (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Par défaut (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Par défaut",
   "9074ac3bf0bf490a": [
     "Cet identifiant n’est plus connecté, ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " utilise donc le compte par défaut."
   ],
   "4e1b110c75783939": "Supprimer le remplacement",

@@ -107,6 +107,13 @@ Traps that have broken multiple adapters:
   report after T3's turn settles. Route subagent updates by subagent (not active run), request
   continuations when needed, and report pending background work so idle cleanup does not kill the
   session.
+- **Services are not background work.** A server an agent keeps running for other commands
+  outlives turns and sessions and belongs to the machine, so it is environment runtime state
+  ([`AgentServices`](../../apps/server/src/agentServices/AgentServices.ts), streamed by
+  `subscribeAgentServices`), not a provider task or an orchestration event. A provider's
+  background command that only looks like a server stays a `command` on the wire; clients split
+  it out at presentation time with `partitionBackgroundWork`, so older clients and servers agree.
+  Neither ever holds a thread's completion.
 - **Terminal settlement.** Every terminal path (completion, Stop, provider error, process exit) must
   settle open tool calls, subagents, and pending requests.
 - **Usage limits.** Classify quota/rate-limit errors as `usage_limit` (with reset time when

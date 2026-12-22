@@ -1603,6 +1603,26 @@
       }
     ]
   ],
+  "effbf28e9bc34ada": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Used services ", ["count"], " time"],
+        "other": ["Used services ", ["count"], " times"]
+      }
+    ]
+  ],
+  "d9e62a590d81c79b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to use services ", ["count"], " time"],
+        "other": ["Tried to use services ", ["count"], " times"]
+      }
+    ]
+  ],
   "7190e762ca0ec658": [
     [
       "count",
@@ -7817,6 +7837,35 @@
   "0f653542ff9c0cae": [["action"], " för ", ["serverLabel"]],
   "f8725d62bc72896d": "Byt spår under Om → Uppdateringsspår",
   "048a22fa4de22f96": "Uppdatera skrivbordsappen på den datorn för att uppdatera den här servern.",
+  "711f64dd25c53cf5": ["What happens to ", ["name"]],
+  "623169365f7073b1": "Settle this thread?",
+  "7aacea2ba5ccc34e": [
+    "Settle ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "?"
+  ],
+  "51e7dea8ec67ff26": "A service it started is still running.",
+  "6cb90c6e5fd89c90": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " services it started are still running."
+  ],
+  "fc6a9d3adc5e8111": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " using"
+  ],
+  "b4acca96076bee2b": "Stop",
+  "3bf311b580cf42eb": "Keep",
+  "d194d9838c4104d9": "Keep: it stops once nothing has used it for 30 minutes.",
+  "1761ce91aaf9b6f9": "Settle",
   "8df5e79b235d946a": ["Genererar om… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Generera om titlar (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Lossa (", ["count"], ")"],
@@ -8340,7 +8389,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8349,7 +8402,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -10416,6 +10473,7 @@
   "ec4a8e73f4673cde": "Stäng meddelandet om grenbyte",
   "c186a804cc67f057": "Öppna godkännande",
   "f7a70ef48552c98f": "Öppna fråga",
+  "ede73c704ec33d9c": "It's a service",
   "9ac6bebc42b426de": "Återuppta",
   "426354e32729bb5a": "Rensa",
   "0e3886b02fb92ae3": "Agenten svarar inte på Stoppa",
@@ -10886,6 +10944,39 @@
   ],
   "92347683e33e9f02": "Vidarebefordra till den här datorn, för alla appar här",
   "3c7763243445b28d": "Stoppa server",
+  "846d65b7edc5677a": "Services",
+  "4e85bed33e992e1a": "ready",
+  "35ecc80a49a3bfa5": "running",
+  "81eb1d320e71fa6b": "starting",
+  "89f789b8c1d1b3e4": "unhealthy",
+  "4cecec0b5e79d483": "stopped",
+  "cdaf5680b4117c78": ["Service ", ["name"], ", ", ["state"]],
+  "2ad3b92f76019900": ["Could not stop ", ["name"]],
+  "0f57a95ad93f03a4": [
+    "Used by · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " job ran"],
+        "other": [["count"], " jobs ran"]
+      }
+    ]
+  ],
+  "466816bf060605be": "No log lines.",
+  "76e4ff7560da1bd8": "guessed",
+  "be7ee163f0ada047": [
+    " ",
+    "· CPU ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " %"
+  ],
+  "4193e5cda5c1b65e": "Stop",
+  "5b70b60dc8010b35": "Guessed from a background command; no readiness probe.",
+  "eed3a62ea04f62c7": "running",
   "98221e86b713e652": "Kontrollerar…",
   "82bae19370780d87": "Kontrollera igen",
   "16a8dea865f34121": "Målprojekt",
@@ -11148,6 +11239,25 @@
       "i": 1,
       "v": "v"
     }
+  ],
+  "e2c59ad098a2f3e1": "Logs · last 5 min",
+  "529faf6ae0a1ea0a": "Keep running after this thread settles",
+  "3f847a73e122389a": "Not a service",
+  "794b951e26ea51af": [
+    "Stops after ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min unused."
+  ],
+  "a2fc4e0c14ac0845": [
+    "Stops when this thread settles, or ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " min unused."
   ],
   "55b936e3014e16c8": "Öppna diff",
   "0a669d9783403000": "Öppna diff",
@@ -13565,7 +13675,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15223,7 +15343,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15255,10 +15382,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15940,7 +16081,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -23560,8 +23710,21 @@
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
@@ -23585,11 +23748,21 @@
     " i inställningarna för versionshantering."
   ],
   "a21254b9f28477f8": [["label"], "-konto för ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Den här inloggningen är inte längre inloggad, så ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " använder standardkontot."
   ],
   "4e1b110c75783939": "Ta bort åsidosättning",
